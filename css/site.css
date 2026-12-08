@@ -215,7 +215,6 @@ td.alternatif .nokta { color: var(--alternatif); }
   .ızgara { padding: .6rem; }
   .akort-ad { font-size: 2.2rem; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 .hedef-seçimi { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: -.2rem 0 1rem; }
 .hedef-seçimi .etiket { color: var(--soluk); font-size: .9rem; margin-right: .2rem; }
@@ -230,3 +229,73 @@ td.alternatif .nokta { color: var(--alternatif); }
 .geri-bildirim.tebrik { background: color-mix(in srgb, var(--doğru) 16%, var(--kart)); color: var(--doğru); border: 2px solid var(--doğru); }
 .geri-bildirim.düşün { background: color-mix(in srgb, #e8a33a 18%, var(--kart)); color: #c46d12; border: 2px solid #e8a33a; }
 .şık.yanlış { background: color-mix(in srgb, #e8a33a 22%, var(--kart)); border-color: #e8a33a; color: var(--yazı); text-decoration: line-through; opacity: .7; }
+
+body::before { content: ""; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none;
+  background: radial-gradient(38vmax 38vmax at 18% 22%, color-mix(in srgb, var(--vurgu) 13%, transparent), transparent 70%),
+              radial-gradient(34vmax 34vmax at 82% 70%, color-mix(in srgb, #d6a85c 16%, transparent), transparent 70%);
+  animation: süzül 28s ease-in-out infinite alternate; }
+@keyframes süzül { from { transform: translate(0, 0) rotate(0); } to { transform: translate(4vmax, -3vmax) rotate(8deg); } }
+
+.marka-simge { animation: belir .7s cubic-bezier(.2, .8, .3, 1.3) backwards; }
+.marka-alt { animation: yüksel .8s .25s ease-out backwards; }
+@keyframes belir { from { transform: scale(.3) rotate(-40deg); opacity: 0; } }
+
+#gezinti a { position: relative; transition: background .25s, color .25s, transform .2s; }
+#gezinti a:hover { transform: translateY(-1px); }
+#gezinti a::after { content: ""; position: absolute; left: 50%; right: 50%; bottom: 2px; height: 2px; border-radius: 2px; background: var(--vurgu); transition: left .25s, right .25s; }
+#gezinti a:hover:not([aria-current])::after { left: 1rem; right: 1rem; }
+
+#sayfa > * { animation: yüksel .45s ease-out backwards; }
+@keyframes yüksel { from { opacity: 0; transform: translateY(14px); } }
+.makam-baş h2 { animation: yüksel .5s ease-out backwards; }
+
+.künye-öğe, .akort-kart, .ızgara, .tablo-kap, .yan, .iz { transition: transform .25s, box-shadow .25s; }
+.künye-öğe { animation: yüksel .45s ease-out backwards; }
+.künye-öğe:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(60, 40, 20, .12); }
+.künye-öğe:nth-child(2) { animation-delay: .04s; } .künye-öğe:nth-child(3) { animation-delay: .08s; }
+.künye-öğe:nth-child(4) { animation-delay: .12s; } .künye-öğe:nth-child(5) { animation-delay: .16s; }
+.künye-öğe:nth-child(6) { animation-delay: .2s; } .künye-öğe:nth-child(n+7) { animation-delay: .24s; }
+
+.basamak, .aralık { animation: basamakla .5s cubic-bezier(.2, .8, .3, 1.15) backwards; }
+@keyframes basamakla { from { opacity: 0; transform: translateY(18px) scale(.92); } }
+.merdiven > :nth-child(2) { animation-delay: .03s; } .merdiven > :nth-child(3) { animation-delay: .06s; }
+.merdiven > :nth-child(4) { animation-delay: .09s; } .merdiven > :nth-child(5) { animation-delay: .12s; }
+.merdiven > :nth-child(6) { animation-delay: .15s; } .merdiven > :nth-child(7) { animation-delay: .18s; }
+.merdiven > :nth-child(8) { animation-delay: .21s; } .merdiven > :nth-child(9) { animation-delay: .24s; }
+.merdiven > :nth-child(10) { animation-delay: .27s; } .merdiven > :nth-child(11) { animation-delay: .3s; }
+.merdiven > :nth-child(12) { animation-delay: .33s; } .merdiven > :nth-child(13) { animation-delay: .36s; }
+.merdiven > :nth-child(14) { animation-delay: .39s; } .merdiven > :nth-child(15) { animation-delay: .42s; }
+.merdiven > :nth-child(n+16) { animation-delay: .45s; }
+.basamak { transition: transform .2s, box-shadow .2s, background .2s, color .2s; }
+.basamak:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(60, 40, 20, .14); z-index: 1; }
+.basamak.çalıyor { animation: basamakla .5s cubic-bezier(.2, .8, .3, 1.15) backwards, çal .6s ease-out; transform: translateY(-5px) scale(1.04); box-shadow: 0 0 0 4px color-mix(in srgb, var(--vurgu) 30%, transparent), 0 10px 24px color-mix(in srgb, var(--vurgu) 35%, transparent); z-index: 2; }
+@keyframes çal { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--vurgu) 60%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+
+.makam-düğme { transition: background .2s, color .2s, padding-left .2s; }
+.makam-düğme:hover:not(.etkin) { padding-left: 1rem; }
+
+.tuş { transition: transform .08s, background .12s, box-shadow .15s; }
+.tuş:hover { transform: translateY(-2px); }
+.tuş.basık { animation: bas .45s ease-out; box-shadow: 0 0 0 3px color-mix(in srgb, var(--vurgu) 35%, transparent), 0 6px 18px color-mix(in srgb, var(--vurgu) 40%, transparent); }
+@keyframes bas { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--vurgu) 65%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
+.şimdi { transition: color .2s; }
+
+.birincil { position: relative; overflow: hidden; }
+.birincil::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .35) 50%, transparent 70%); transform: translateX(-120%); pointer-events: none; }
+.birincil:hover::after { transform: translateX(120%); transition: transform .7s ease; }
+
+.şık { transition: transform .18s, box-shadow .2s, background .2s; }
+.şık:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(60, 40, 20, .13); }
+.şık.doğru { animation: zıpla .5s cubic-bezier(.2, .8, .3, 1.4); }
+@keyframes zıpla { 40% { transform: scale(1.08); } }
+.serpinti { position: fixed; z-index: 50; pointer-events: none; font-size: 2rem; text-shadow: 0 1px 6px rgba(0, 0, 0, .18); font-weight: 700; will-change: transform, opacity; }
+
+.çip-perde { transition: transform .15s, background .2s; }
+.çip-perde:hover { transform: translateY(-2px); }
+.iğne { transition: left .12s ease-out, background .2s; }
+.gösterge.isabet { animation: isabet 1s ease-in-out infinite; }
+@keyframes isabet { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--doğru) 30%, transparent); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

@@ -22,6 +22,26 @@ function farklıSeç(liste, önceki) {
   return rastgele(aday);
 }
 
+function serp(kap) {
+  const r = kap.getBoundingClientRect();
+  const işaretler = ["♪", "♫", "♩", "♬", "✦"];
+  const renkler = ["var(--doğru)", "var(--vurgu)", "#d6a85c", "var(--güçlü)"];
+  for (let i = 0; i < 18; i++) {
+    const p = el("span", { sınıf: "serpinti", "aria-hidden": "true" }, işaretler[i % işaretler.length]);
+    p.style.left = r.left + r.width / 2 + "px";
+    p.style.top = r.top + r.height / 2 + "px";
+    p.style.color = renkler[i % renkler.length];
+    document.body.append(p);
+    const a = Math.PI * 2 * i / 18 + Math.random() * .4, d = 90 + Math.random() * 110;
+    const dx = Math.cos(a) * d * 1.6, dy = Math.sin(a) * d * .8 - 40;
+    p.animate([
+      { transform: "translate(-50%,-50%) scale(.4) rotate(0)", opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.2) rotate(${(Math.random() - .5) * 120}deg)`, opacity: 1, offset: .55 },
+      { transform: `translate(calc(-50% + ${dx * 1.15}px), calc(-50% + ${dy + 70}px)) scale(.9) rotate(${(Math.random() - .5) * 200}deg)`, opacity: 0 },
+    ], { duration: 1100 + Math.random() * 400, easing: "cubic-bezier(.15,.7,.4,1)" }).onfinish = () => p.remove();
+  }
+}
+
 function geriBildirim() {
   const öğe = el("div", { sınıf: "geri-bildirim", role: "status", "aria-live": "assertive", hidden: true });
   return {
@@ -30,7 +50,13 @@ function geriBildirim() {
       öğe.hidden = false;
       öğe.className = "geri-bildirim " + (doğru ? "tebrik" : "düşün");
       öğe.textContent = doğru ? "Tebrikler!" : "Tekrar düşün";
-      öğe.animate([{ transform: "scale(.92)", opacity: .4 }, { transform: "scale(1)", opacity: 1 }], { duration: 220, easing: "ease-out" });
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (doğru) {
+        öğe.animate([{ transform: "scale(.6)", opacity: 0 }, { transform: "scale(1.08)", opacity: 1, offset: .6 }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.2,.8,.3,1.2)" });
+        serp(öğe);
+      } else {
+        öğe.animate([0, -10, 9, -7, 5, -2, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 420, easing: "ease-out" });
+      }
     },
     gizle() { öğe.hidden = true; },
   };
