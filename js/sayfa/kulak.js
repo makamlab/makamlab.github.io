@@ -17,7 +17,26 @@ function skorArt(ad, doğru) {
 }
 const skorYazısı = s => (s.toplam ? `${s.doğru} / ${s.toplam} doğru` : "Henüz soru yok");
 
-const KOLAY = ["rast", "ussak", "hicaz", "huseyni", "kurdi", "saba", "segah", "nihavend", "huzzam", "bayati", "karcigar", "hicazkar", "muhayyer", "neva"];
+function farklıSeç(liste, önceki) {
+  const aday = liste.length > 1 ? liste.filter(x => x !== önceki) : liste;
+  return rastgele(aday);
+}
+
+function geriBildirim() {
+  const öğe = el("div", { sınıf: "geri-bildirim", role: "status", "aria-live": "assertive", hidden: true });
+  return {
+    öğe,
+    göster(doğru) {
+      öğe.hidden = false;
+      öğe.className = "geri-bildirim " + (doğru ? "tebrik" : "düşün");
+      öğe.textContent = doğru ? "Tebrikler!" : "Tekrar düşün";
+      öğe.animate([{ transform: "scale(.92)", opacity: .4 }, { transform: "scale(1)", opacity: 1 }], { duration: 220, easing: "ease-out" });
+    },
+    gizle() { öğe.hidden = true; },
+  };
+}
+
+const KOLAY =["rast", "ussak", "hicaz", "huseyni", "kurdi", "saba", "segah", "nihavend", "huzzam", "bayati", "karcigar", "hicazkar", "muhayyer", "neva"];
 
 function makamBul(kap, naz) {
   const temsil = [...naz.makamAileleri().keys()];
@@ -26,10 +45,11 @@ function makamBul(kap, naz) {
     if (seviye === "kolay") { const h = temsil.filter(i => KOLAY.includes(tasfiye(i))); if (h.length >= 4) return h; }
     return temsil;
   };
-  let soru = null, cevaplandı = false;
+  let soru = null, cevaplandı = false, denendi = false;
   const skor = el("span", { sınıf: "skor" }, skorYazısı(skorOku("makam")));
   const şıklar = el("div", { sınıf: "şıklar" });
   const durum = el("p", { sınıf: "durum", "aria-live": "polite" }, "Bir makamın seyri çalınacak; hangisi olduğunu bulun. Perdece ikiz makamlar tek sayılır.");
+  const bildirim = geriBildirim();
   const seviyeSeç = el("select", { "aria-label": "Seviye" },
     el("option", { value: "kolay" }, "Bilinen makamlar"), el("option", { value: "hepsi" }, "Bütün makamlar"));
   seviyeSeç.value = seviye;
@@ -40,8 +60,9 @@ function makamBul(kap, naz) {
 
   function yeni() {
     const h = havuz();
-    soru = rastgele(h);
-    cevaplandı = false;
+    soru = farklıSeç(h, soru);
+    cevaplandı = false; denendi = false;
+    bildirim.gizle();
     tekrar.disabled = false;
     ileri.textContent = "Sonraki soru →";
     durum.textContent = "Dinleyin ve makamı seçin.";
@@ -51,28 +72,36 @@ function makamBul(kap, naz) {
   }
 
   function cevap(ş, düğme) {
-    if (cevaplandı) return;
-    cevaplandı = true;
+    if (cevaplandı || düğme.disabled) return;
     const doğru = ş === soru;
-    skor.textContent = skorYazısı(skorArt("makam", doğru));
-    şıklar.querySelectorAll(".şık").forEach(x => { if (x.textContent === soru) x.classList.add("doğru"); });
-    if (!doğru) düğme.classList.add("yanlış");
+    if (!denendi) skor.textContent = skorYazısı(skorArt("makam", doğru));
+    denendi = true;
+    if (!doğru) {
+      düğme.classList.add("yanlış");
+      düğme.disabled = true;
+      bildirim.göster(false);
+      durum.textContent = "Seyri bir daha dinleyip kalan şıklardan seçin.";
+      return;
+    }
+    cevaplandı = true;
+    düğme.classList.add("doğru");
+    bildirim.göster(true);
     const ikiz = naz.dizİkizleri(soru);
-    durum.replaceChildren(doğru ? "Doğru! " : `Olmadı; doğrusu ${soru}. `,
-      ikiz.length ? `Perdece ikizi: ${ikiz.join(", ")}. ` : "",
+    durum.replaceChildren(ikiz.length ? `Perdece ikizi: ${ikiz.join(", ")}. ` : "",
       el("a", { href: "#/rehber/" + encodeURIComponent(soru) }, soru + " makamını incele"));
   }
 
   kap.append(el("div", { sınıf: "araç-çubuğu" }, el("label", {}, "Seviye ", seviyeSeç), skor),
-    el("div", { sınıf: "düğmeler" }, ileri, tekrar), şıklar, durum);
+    el("div", { sınıf: "düğmeler" }, ileri, tekrar), şıklar, bildirim.öğe, durum);
 }
 
 const ARALIKLAR = [["b", 4], ["s", 5], ["k", 8], ["t", 9], ["a", 12]];
 
 function aralıkTanı(kap) {
-  let soru = null, cevaplandı = false;
+  let soru = null, cevaplandı = false, denendi = false;
   const skor = el("span", { sınıf: "skor" }, skorYazısı(skorOku("aralık")));
   const durum = el("p", { sınıf: "durum", "aria-live": "polite" }, "İki perde ardarda çalınacak; aralarındaki aralığı bulun.");
+  const bildirim = geriBildirim();
   const dinle = () => soru && sıraÇal([
     { midi: perdeMidi(soru.taban), süre: 0.9 }, { midi: null, süre: 0.15 },
     { midi: perdeMidi(soru.taban + soru.koma), süre: 1.1, legato: 0.97 }]);
@@ -82,27 +111,36 @@ function aralıkTanı(kap) {
   const tekrar = el("button", { onclick: dinle, disabled: true }, "↺ Tekrar dinle");
 
   function yeni() {
-    const [, koma] = rastgele(ARALIKLAR);
+    const koma = farklıSeç(ARALIKLAR.map(([, k]) => k), soru?.koma);
     soru = { taban: Math.floor(Math.random() * 32), koma };
-    cevaplandı = false;
+    cevaplandı = false; denendi = false;
+    bildirim.gizle();
     tekrar.disabled = false;
     ileri.textContent = "Sonraki soru →";
-    şıklar.querySelectorAll(".şık").forEach(x => x.classList.remove("doğru", "yanlış"));
+    şıklar.querySelectorAll(".şık").forEach(x => { x.classList.remove("doğru", "yanlış"); x.disabled = false; });
     durum.textContent = "Dinleyin ve aralığı seçin.";
     dinle();
   }
 
   function cevap(k, düğme) {
-    if (!soru || cevaplandı) return;
-    cevaplandı = true;
+    if (!soru || cevaplandı || düğme.disabled) return;
     const doğru = k === soru.koma;
-    skor.textContent = skorYazısı(skorArt("aralık", doğru));
-    şıklar.querySelectorAll(".şık").forEach(x => { if (Number(x.dataset.koma) === soru.koma) x.classList.add("doğru"); });
-    if (!doğru) düğme.classList.add("yanlış");
-    durum.textContent = (doğru ? "Doğru! " : "Olmadı. ") + `İki perde arası ${soru.koma} koma.`;
+    if (!denendi) skor.textContent = skorYazısı(skorArt("aralık", doğru));
+    denendi = true;
+    if (!doğru) {
+      düğme.classList.add("yanlış");
+      düğme.disabled = true;
+      bildirim.göster(false);
+      durum.textContent = "Bir daha dinleyip kalan şıklardan seçin.";
+      return;
+    }
+    cevaplandı = true;
+    düğme.classList.add("doğru");
+    bildirim.göster(true);
+    durum.textContent = `İki perde arası ${soru.koma} koma.`;
   }
 
-  kap.append(el("div", { sınıf: "araç-çubuğu" }, skor), el("div", { sınıf: "düğmeler" }, ileri, tekrar), şıklar, durum);
+  kap.append(el("div", { sınıf: "araç-çubuğu" }, skor), el("div", { sınıf: "düğmeler" }, ileri, tekrar), şıklar, bildirim.öğe, durum);
 }
 
 function solfej(kap, naz) {
