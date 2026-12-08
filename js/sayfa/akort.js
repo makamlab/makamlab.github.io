@@ -1,4 +1,4 @@
-import { el, makamBilgi, komaAdı, seçiliMakam, makamSeçici, rastHz, rastHzYaz, frekansKoma, enYakın } from "../ortak.js";
+import { el, makamBilgi, komaAdı, seçiliMakam, makamSeçici, rastHz, rastHzYaz, frekansKoma, enYakın, rol, notaÇal } from "../ortak.js";
 import { mikrofonAç } from "../perde-bul.js";
 import { MESHUR_PERDELER } from "../nazariyat.js";
 
@@ -7,7 +7,8 @@ const PENCERE = 8000;
 export function aç(kap, naz) {
   let makam = localStorage.getItem("makamlab.akortMakam") ?? seçiliMakam();
   if (makam && !naz.dizi.some(r => r.isim === makam)) makam = "";
-  let kapat = null, geçmiş = [], b = null, hedefler = [];
+  let kapat = null, geçmiş = [], b = null, hedefler = [], hedef = null;
+  const perdeSeçimi = el("div", { sınıf: "hedef-seçimi", role: "group", "aria-label": "Hedef perde" });
 
   const ad = el("div", { sınıf: "akort-ad" }, "—");
   const ayrıntı = el("div", { sınıf: "akort-ayrıntı" }, "Mikrofonu açıp bir perde çalın yahut söyleyin.");
@@ -26,9 +27,10 @@ export function aç(kap, naz) {
       el("label", {}, "Makam ", seçici),
       el("label", { title: "Rast perdesinin frekansı. Klavyedeki ney rastı 392 Hz'de çalar." }, "Rast (Hz) ", rast),
       düğme),
+    perdeSeçimi,
     el("div", { sınıf: "akort-kart" }, ad, gösterge, ayrıntı),
     tuval, durum,
-    el("p", { sınıf: "ipucu" }, "Sapma, en yakın makam perdesinden sent cinsindendir (bir koma ≈ 22,6 sent). Oktav fark etmez. Ses kaydedilmez, cihazınızdan çıkmaz.")));
+    el("p", { sınıf: "ipucu" }, "Sapma, seçtiğiniz hedef perdeden; hedef seçilmemişse en yakın perdeden sent cinsindendir (bir koma ≈ 22,6 sent). Oktav fark etmez. Ses kaydedilmez, cihazınızdan çıkmaz.")));
 
   function hedefKur() {
     if (makam) {
@@ -38,7 +40,38 @@ export function aç(kap, naz) {
       b = null;
       hedefler = [...naz.komadanIsme.keys()];
     }
+    if (hedef != null && !hedefler.includes(hedef)) hedef = null;
+    seçimÇiz();
     çiz();
+  }
+
+  function hedefSeç(k) {
+    hedef = k;
+    seçimÇiz();
+    if (k != null) {
+      ad.textContent = komaAdı(naz, k);
+      ayrıntı.textContent = "Hedef perde seçildi; çalın yahut söyleyin.";
+    }
+    çiz();
+  }
+
+  function seçimÇiz() {
+    const dinle = el("button", { sınıf: "dinle", disabled: hedef == null, onclick: () => hedef != null && notaÇal(hedef, 1.6), title: "Hedef perdeyi ney sesiyle dinle" }, "▶ Dinle");
+    if (b) {
+      const sıralı = [...new Set(hedefler)].sort((x, y) => x - y);
+      perdeSeçimi.replaceChildren(el("span", { sınıf: "etiket" }, "Hedef perde"),
+        el("button", { sınıf: "çip-perde" + (hedef == null ? " sıradaki" : ""), "aria-pressed": hedef == null ? "true" : "false", onclick: () => hedefSeç(null) }, "En yakın"),
+        ...sıralı.map(k => el("button", {
+          sınıf: "çip-perde " + rol(b, k) + (hedef === k ? " sıradaki" : ""), "aria-pressed": hedef === k ? "true" : "false", onclick: () => hedefSeç(k),
+        }, komaAdı(naz, k))),
+        dinle);
+    } else {
+      const s = el("select", { "aria-label": "Hedef perde" }, el("option", { value: "" }, "En yakın perde"),
+        [...naz.komadanIsme.entries()].sort((x, y) => x[0] - y[0]).map(([k, a]) => el("option", { value: k }, String(a).trim())));
+      s.value = hedef == null ? "" : String(hedef);
+      s.addEventListener("change", () => hedefSeç(s.value === "" ? null : Number(s.value)));
+      perdeSeçimi.replaceChildren(el("label", {}, el("span", { sınıf: "etiket" }, "Hedef perde"), s), dinle);
+    }
   }
 
   async function başlat() {
@@ -60,7 +93,7 @@ export function aç(kap, naz) {
     const şimdi = performance.now();
     if (s.f) {
       const k = frekansKoma(s.f);
-      const y = enYakın(k, hedefler);
+      const y = enYakın(k, hedef != null ? [hedef] : hedefler);
       const sent = y.fark * 1200 / 53;
       ad.textContent = komaAdı(naz, y.t);
       ayrıntı.textContent = `${s.f.toFixed(1)} Hz · ${sent >= 0 ? "+" : "−"}${Math.abs(sent).toFixed(0)} sent`;
@@ -92,9 +125,10 @@ export function aç(kap, naz) {
       for (const kk of [h - 53, h, h + 53]) {
         if (kk < alt || kk > üst) continue;
         const ad = String(naz.komadanIsme.get(((kk % 53) + 53) % 53) ?? "").trim();
-        const önemli = b || MESHUR_PERDELER.includes(ad);
-        c.strokeStyle = renk(önemli ? "--çizgi-koyu" : "--çizgi");
-        c.lineWidth = önemli ? 1 : 0.5;
+        const seçili = hedef != null && ((kk - hedef) % 53 + 53) % 53 === 0;
+        const önemli = seçili || b || MESHUR_PERDELER.includes(ad);
+        c.strokeStyle = renk(seçili ? "--güçlü" : önemli ? "--çizgi-koyu" : "--çizgi");
+        c.lineWidth = seçili ? 3 : önemli ? 1 : 0.5;
         c.beginPath(); c.moveTo(70, yk(kk)); c.lineTo(g, yk(kk)); c.stroke();
         if (önemli) { c.fillStyle = renk("--soluk"); c.fillText(komaAdı(naz, kk), 4, yk(kk)); }
       }
