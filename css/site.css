@@ -27,7 +27,10 @@ button, select, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }
 
 .baş { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 1rem; padding: .6rem 1.2rem; background: color-mix(in srgb, var(--zemin) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--çizgi); }
-.marka { display: flex; flex-direction: column; text-decoration: none; color: var(--yazı); line-height: 1.1; }
+.marka { display: flex; align-items: center; gap: .6rem; text-decoration: none; color: var(--yazı); line-height: 1.1; }
+.marka-simge { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 2px 6px rgba(14, 107, 107, .25); transition: transform .2s; }
+.marka:hover .marka-simge { transform: rotate(-8deg) scale(1.05); }
+.marka-yazı { display: flex; flex-direction: column; }
 .marka-ad { font-family: var(--başlık-tipi); font-size: 1.35rem; font-weight: 700; color: var(--vurgu); }
 .marka-alt { font-size: .72rem; color: var(--soluk); }
 #gezinti { display: flex; gap: .25rem; margin-left: auto; overflow-x: auto; }
