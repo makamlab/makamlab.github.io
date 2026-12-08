@@ -6,7 +6,7 @@ import math
 import os
 import sys
 
-from nazariyat import Nazariyat, Makam, tasfiye
+from nazariyat import KOK, Nazariyat, Makam, tasfiye
 
 SYMBTR_RAST = 296
 SYMBTR_ADLARI = {
@@ -38,7 +38,7 @@ KATSAYI = {
     "sabit:çıkıcı-inici": -0.173,
 }
 KUTU, KAYMA, SABLON_ALFA = 159, 53, 1.0
-SABLON_YOLU = os.path.join("data", "symbtr", "sablon.json")
+SABLON_YOLU = os.path.join(KOK, "data", "symbtr", "sablon.json")
 KATSAYI_SABLON = {
     "uyum": 2.701,
     "dolu": 2.490,
@@ -293,14 +293,14 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     naz = Nazariyat()
     if len(sys.argv) > 1 and sys.argv[1] == "sablon":
-        sablon_kur(os.path.join("data", "symbtr", "txt"), profiller(naz, sablon=False))
+        sablon_kur(os.path.join(KOK, "data", "symbtr", "txt"), profiller(naz, sablon=False))
         sys.exit()
     profil = profiller(naz)
     if len(sys.argv) > 1 and sys.argv[1] == "olc":
         if len(sys.argv) > 2:
             secili = {tasfiye(a) for a in sys.argv[2].split(",")}
             profil = [p for p in profil if tasfiye(p["isim"]) in secili]
-        olc(os.path.join("data", "symbtr", "txt"), naz, profil)
+        olc(os.path.join(KOK, "data", "symbtr", "txt"), naz, profil)
     else:
         for yol in sys.argv[1:]:
             dok(yol, naz, profil)

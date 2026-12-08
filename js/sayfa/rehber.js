@@ -1,0 +1,177 @@
+import {
+  el, makamBilgi, perdeAdı, komaAdı, seyirNotaları, seçiliMakam, makamSeç, kıyasOku, kıyasYaz,
+  ARALIK_ADI, aralıkHarfi, rol, makamSeçici, notaÇal, lejant,
+} from "../ortak.js";
+import { sıraÇal, sus, çalanıDinle } from "../ses.js";
+import { tasfiye } from "../nazariyat.js";
+
+export function aç(kap, naz, arg) {
+  let sekme = sessionStorage.getItem("makamlab.rehberSekme") || "makam";
+  if (arg.startsWith("karşılaştır")) {
+    sekme = "kıyas";
+    const l = arg.split(":")[1]?.split(",").filter(i => naz.dizi.some(r => r.isim === i));
+    if (l?.length) kıyasYaz(l);
+  } else if (arg && naz.dizi.some(r => r.isim === arg)) {
+    makamSeç(arg);
+    sekme = "makam";
+  }
+  if (!naz.dizi.some(r => r.isim === seçiliMakam())) makamSeç("Rast");
+
+  const ara = el("input", { type: "search", placeholder: "Makam ara…", "aria-label": "Makam ara", sınıf: "arama" });
+  const liste = el("div", { sınıf: "liste-gövde" });
+  const yan = el("aside", { sınıf: "yan", "aria-label": "Makamlar" }, ara, liste);
+  const sekmeÇubuğu = el("div", { sınıf: "sekmeler", role: "tablist" });
+  const içerik = el("div", { sınıf: "içerik" });
+  kap.append(el("div", { sınıf: "rehber" }, yan, el("section", { sınıf: "ana-bölme" }, sekmeÇubuğu, içerik)));
+
+  function seç(u) {
+    if (sekme === "kıyas") {
+      const l = kıyasOku();
+      kıyasYaz(l.includes(u) ? l.filter(x => x !== u) : [...l, u]);
+    } else {
+      makamSeç(u);
+      history.replaceState(null, "", "#/rehber/" + encodeURIComponent(u));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    çiz();
+  }
+
+  function listeÇiz() {
+    const süz = tasfiye(ara.value);
+    const kıyas = new Set(kıyasOku());
+    const seçili = seçiliMakam();
+    liste.replaceChildren();
+    for (const [aile, üyeler] of naz.gövdeAileleri()) {
+      const görünür = üyeler.filter(u => !süz || tasfiye(u).includes(süz));
+      if (!görünür.length) continue;
+      liste.append(el("h3", {}, aile === "Diğer" ? "Diğer" : aile + " ailesi"));
+      liste.append(el("ul", {}, görünür.map(u => {
+        const etkin = sekme === "kıyas" ? kıyas.has(u) : u === seçili;
+        return el("li", {}, el("button", {
+          sınıf: "makam-düğme" + (etkin ? " etkin" : ""), "aria-pressed": etkin ? "true" : "false", onclick: () => seç(u),
+        }, sekme === "kıyas" ? (etkin ? "✓ " : "+ ") : "", u));
+      })));
+    }
+    if (!liste.children.length) liste.append(el("p", { sınıf: "ipucu" }, "Eşleşen makam yok."));
+  }
+
+  function sekmeÇiz() {
+    sekmeÇubuğu.replaceChildren(...[["makam", "Makam"], ["kıyas", "Karşılaştır"]].map(([k, a]) =>
+      el("button", {
+        role: "tab", "aria-selected": sekme === k ? "true" : "false", sınıf: sekme === k ? "seçili" : "",
+        onclick: () => { sekme = k; sessionStorage.setItem("makamlab.rehberSekme", k); çiz(); },
+      }, a)));
+  }
+
+  function aralıkKutusu(fark, harf) {
+    harf = harf || { 4: "b", 5: "s", 8: "k", 9: "t", 12: "a" }[fark] || "";
+    const h = aralıkHarfi(harf);
+    return el("span", { sınıf: "aralık", style: `--k:${fark}`, title: ARALIK_ADI[harf] || fark + " koma" },
+      el("b", {}, h || "·"), el("small", {}, fark));
+  }
+
+  function makamÇiz() {
+    const isim = seçiliMakam();
+    history.replaceState(null, "", "#/rehber/" + encodeURIComponent(isim));
+    const b = makamBilgi(naz, isim), m = b.m;
+    const [alt, üst] = naz.çeşniler(isim);
+    const ikiz = naz.dizİkizleri(isim);
+    const son = m.perdeler.length - 1;
+
+    const başlık = el("header", { sınıf: "makam-baş" },
+      el("h2", {}, isim),
+      m.aile ? el("p", { sınıf: "aile" }, m.aile.split(",").map(a => a.trim()).join(" ve ") + " ailesinden") : null,
+      ikiz.length ? el("p", { sınıf: "ikizler" }, "Perdece ikizi: ", ikiz.map(i => el("button", { sınıf: "rozet", onclick: () => seç(i) }, i))) : null);
+
+    const künye = el("dl", { sınıf: "künye" }, [
+      ["Durak", m.durak, "durak"], ["Güçlü", m.güçlü, "güçlü"], ["Yeden", m.yeden, "yeden"],
+      ["Tiz durak", m.tiz || perdeAdı(naz, m.perdeler[son]), ""], ["Seyir", m.seyir, ""],
+      ["Alt çeşni", alt, "geniş"], ["Üst çeşni", üst, "geniş"],
+    ].map(([a, d, r]) => el("div", { sınıf: "künye-öğe " + r }, el("dt", {}, a), el("dd", {}, d ?? "—"))));
+
+    const düğmeler = el("div", { sınıf: "düğmeler" },
+      el("button", { sınıf: "birincil", onclick: () => sıraÇal(seyirNotaları(naz, b, "seyir")) }, "▶ Seyri çal"),
+      el("button", { onclick: () => sıraÇal(seyirNotaları(naz, b, "çık")) }, "↗ Çıkış"),
+      el("button", { onclick: () => sıraÇal(seyirNotaları(naz, b, "in")) }, "↘ İniş"),
+      el("button", { onclick: sus }, "■ Sus"),
+      el("a", { sınıf: "düğme", href: "#/klavye/" + encodeURIComponent(isim) }, "⌨ Klavyede çal"));
+
+    const merdiven = el("div", { sınıf: "merdiven", role: "list", "aria-label": "Dizi" });
+    const basamak = (k, ad, r) => el("button", {
+      sınıf: "basamak " + r, "data-koma": k, role: "listitem", title: `${ad} · çalmak için basın`, onclick: () => notaÇal(k),
+    }, el("span", { sınıf: "ad" }, ad), el("span", { sınıf: "koma" }, (k - b.durakK) + " k"));
+    if (b.yedenK != null) merdiven.append(basamak(b.yedenK, perdeAdı(naz, b.yedenP), "yeden"), aralıkKutusu(b.durakK - b.yedenK, null));
+    m.perdeler.forEach((p, i) => {
+      const k = b.komalar[i];
+      merdiven.append(basamak(k, perdeAdı(naz, p), rol(b, k)));
+      if (i < son) merdiven.append(aralıkKutusu(b.komalar[i + 1] - k, m.aralık[i]));
+    });
+
+    const tablo = el("table", { sınıf: "perde-tablo" },
+      el("thead", {}, el("tr", {}, ["Derece", "Perde", "Yazım", "Duraktan koma", "Sent", "Sonraki aralık"].map(x => el("th", { scope: "col" }, x)))),
+      el("tbody", {}, m.perdeler.map((p, i) => {
+        const k = b.komalar[i];
+        const sonraki = i < son ? b.komalar[i + 1] - k : null;
+        return el("tr", { sınıf: rol(b, k), "data-koma": k, onclick: () => notaÇal(k) },
+          el("td", {}, i + 1), el("td", { sınıf: "perde-ad" }, perdeAdı(naz, p)), el("td", { sınıf: "yazım" }, p),
+          el("td", {}, k - b.durakK), el("td", {}, Math.round((k - b.durakK) * 1200 / 53)),
+          el("td", {}, sonraki == null ? "" : `${aralıkHarfi(m.aralık[i]) || "·"} · ${sonraki} koma`));
+      })));
+
+    içerik.replaceChildren(...[başlık, künye, düğmeler,
+      el("h3", { sınıf: "ara-başlık" }, "Dizi"), el("div", { sınıf: "merdiven-kap" }, merdiven), lejant(),
+      b.ayrık.length ? el("p", { sınıf: "ipucu" }, "Alternatif perdeler aynı dereceye düşen ikinci çeşniden gelir: ", b.ayrık.map(p => perdeAdı(naz, p)).join(", "), ".") : null,
+      el("details", { sınıf: "tablo-ayrıntı" }, el("summary", {}, "Perde tablosu"), el("div", { sınıf: "tablo-kap" }, tablo))].filter(Boolean));
+  }
+
+  function kıyasÇiz() {
+    const seçili = kıyasOku().filter(i => naz.dizi.some(r => r.isim === i));
+    history.replaceState(null, "", "#/rehber/" + encodeURIComponent("karşılaştır:" + seçili.join(",")));
+    const ekle = makamSeçici(naz, "", v => {
+      if (v && !seçili.includes(v)) { kıyasYaz([...seçili, v]); çiz(); }
+    }, "+ Makam ekle");
+    const çipler = el("div", { sınıf: "çipler" },
+      seçili.map(i => el("span", { sınıf: "çip" }, i,
+        el("button", { "aria-label": i + " makamını çıkar", onclick: () => { kıyasYaz(seçili.filter(x => x !== i)); çiz(); } }, "×"))),
+      ekle,
+      seçili.length ? el("button", { sınıf: "metin-düğme", onclick: () => { kıyasYaz([]); çiz(); } }, "Temizle") : null);
+    if (!seçili.length) {
+      içerik.replaceChildren(çipler, el("p", { sınıf: "ipucu" }, "Soldaki listeden yahut yukarıdan makam seçerek karşılaştırmaya ekleyin."));
+      return;
+    }
+    const bil = seçili.map(i => makamBilgi(naz, i));
+    const komalar = [...new Set(bil.flatMap(b => b.komalar))].sort((a, b) => b - a);
+    const thead = el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Perde"), bil.map(b =>
+      el("th", { scope: "col" }, el("button", { sınıf: "sütun-baş", title: b.isim + " seyrini çal", onclick: () => sıraÇal(seyirNotaları(naz, b, "seyir")) }, "▶ ", b.isim)))));
+    const tbody = el("tbody", {}, komalar.map(k => {
+      const var_ = bil.map(b => b.komalar.includes(k));
+      return el("tr", { sınıf: var_.every(Boolean) ? "ortak" : "ayrışan", "data-koma": k },
+        el("th", { scope: "row" }, el("button", { sınıf: "satır-ad", onclick: () => notaÇal(k) }, komaAdı(naz, k))),
+        bil.map((b, j) => el("td", { sınıf: var_[j] ? "var " + rol(b, k) : "" },
+          var_[j] ? el("button", { sınıf: "nokta", onclick: () => notaÇal(k), "aria-label": komaAdı(naz, k) }, "●") : "")));
+    }));
+    const tfoot = el("tfoot", {}, [
+      ["Alt çeşni", b => naz.çeşniler(b.isim)[0]],
+      ["Üst çeşni", b => naz.çeşniler(b.isim)[1]],
+      ["Aralıklar", b => [...b.m.aralık].map(aralıkHarfi).map(h => h || "·").join(" ")],
+    ].map(([a, f]) => el("tr", {}, el("th", { scope: "row" }, a), bil.map(b => el("td", {}, f(b))))));
+    içerik.replaceChildren(çipler,
+      el("div", { sınıf: "tablo-kap" }, el("table", { sınıf: "kıyas" }, thead, tbody, tfoot)),
+      lejant(),
+      el("p", { sınıf: "ipucu" }, "Renkli satırlar yalnız bazı makamlarda bulunan perdelerdir. Seçimleriniz bu tarayıcıda saklanır."));
+  }
+
+  function çiz() {
+    sekmeÇiz();
+    listeÇiz();
+    (sekme === "kıyas" ? kıyasÇiz : makamÇiz)();
+  }
+
+  ara.addEventListener("input", listeÇiz);
+  const dinlemeyiBırak = çalanıDinle(n => {
+    içerik.querySelectorAll(".çalıyor").forEach(x => x.classList.remove("çalıyor"));
+    if (n?.koma != null) içerik.querySelectorAll(`[data-koma="${n.koma}"]`).forEach(x => x.classList.add("çalıyor"));
+  });
+  çiz();
+  return { kapat: dinlemeyiBırak };
+}

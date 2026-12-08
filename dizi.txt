@@ -39,6 +39,7 @@ Gerdaniye:hüseyni,5:uşşak,4:dügah:rast:inici:gerdaniye::Rast,Hüseyni
 Arazbar:uşşak,4:buselik,5:dügah:rast:inici-çıkıcı:gerdaniye::Diğer
 Müstear:mustear,5+segah,5@1:hicaz,4:segah:kürdi:çıkıcı:neva::Segah
 Evcara:hicaz,5:hicaz,4:ırak:acemaşiran:inici:evic:evic:Hicaz
+Revnaknüma:hicaz,4:segah,5:ırak:acemaşiran:inici:neva:evic:Segah
 Isfahan:uşşak,4:buselik,5:dügah:rast:inici-çıkıcı:neva::Uşşak
 Tahir:uşşak,4:rast,5:dügah:rast:inici:muhayyer::Uşşak
 Irak:irak,4:uşşak,4@3+rast,5@6:ırak:acemaşiran:çıkıcı:dügah:evic:Segah

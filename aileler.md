@@ -28,7 +28,7 @@ Kodun okuduğu yer `dizi.txt`'in `aile` sütunudur (aile adı baş makamın adı
 | Bûselik | bûselik beşlisi | Bûselik, Nihâvend (rast), Sultânîyegâh (yegâh), Ferahfezâ |
 | Kürdî | dügâhta kürdî dörtlüsü | Kürdî, Kürdîlihicazkâr (rastta şed), Muhayyerkürdî |
 | Çârgâh | çârgâh beşlisi | Çârgâh, Mâhur (rast), Acem (acem), Acemaşîran |
-| Segâh | segâhta segâh/hüzzam beşlisi | Segâh, Hüzzâm, Müsteâr; Eviç eksik segâh beşlisiyle, Irak\* |
+| Segâh | segâhta segâh/hüzzam beşlisi | Segâh, Hüzzâm, Müsteâr; Eviç eksik segâh beşlisiyle, Irak\*, Revnaknümâ\* (ırakta hicaz + segâhta segâh) |
 | Sabâ | dügâhta sabâ dörtlüsü | Sabâ, Bestenigâr |
 | Diğer | | Ferahnâk, Arazbâr (çârgâhta rast beşlisi + karcığarlı karar) |
 

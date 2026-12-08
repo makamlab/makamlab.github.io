@@ -14,7 +14,7 @@ import random
 
 import numpy as np
 
-KOK = os.path.dirname(os.path.abspath(__file__))
+KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAHLIL = os.path.join(KOK, "data", "ney_taksimleri", "tahlil")
 URETECLER = {}
 

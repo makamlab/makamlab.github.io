@@ -19,6 +19,7 @@ except ImportError as e:
     sys.exit(1)
 
 
+NEY_OKTAV = 12
 _ORTAK_NEY = None
 _NEY_KILIT = threading.Lock()
 
@@ -46,9 +47,47 @@ def ney_cal(prd, duration, session=None, instrument=None, nazariyat=None):
     if ',' not in prd:
         prd = nazariyat.isimden_perdeye(prd)
     anahtar = ('cal', threading.get_ident())
-    ney.bas(anahtar, perde_midi(prd, nazariyat=nazariyat))
+    ney.bas(anahtar, perde_midi(prd, nazariyat=nazariyat) + NEY_OKTAV)
     time.sleep(duration)
     ney.birak(anahtar)
+
+
+TERCIH_DOSYA = os.path.join(os.path.expanduser('~'), 'Araclar', 'perde', 'tercih.json')
+TERCIH_ANAHTAR = 'tahlil-t'
+
+
+def _tercih_hepsi():
+    import json
+    try:
+        with open(TERCIH_DOSYA, encoding='utf-8-sig') as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def kiyas_oku():
+    d = _tercih_hepsi().get(TERCIH_ANAHTAR)
+    kume = d.get('kume') if isinstance(d, dict) else None
+    return [str(i) for i in kume] if isinstance(kume, list) else []
+
+
+def kiyas_yaz(isimler):
+    import json
+    if not os.path.isdir(os.path.dirname(TERCIH_DOSYA)):
+        return
+    hepsi = _tercih_hepsi()
+    bolum = hepsi.get(TERCIH_ANAHTAR)
+    bolum = dict(bolum) if isinstance(bolum, dict) else {}
+    bolum['kume'] = list(isimler)
+    hepsi[TERCIH_ANAHTAR] = bolum
+    try:
+        gecici = TERCIH_DOSYA + '.tmp'
+        with open(gecici, 'w', encoding='utf-8') as f:
+            json.dump(hepsi, f, ensure_ascii=False, indent=2)
+        os.replace(gecici, TERCIH_DOSYA)
+    except Exception as e:
+        print(f"Kıyas kaydedilemedi: {e}")
 
 
 C_BG     = '#1a2327'
@@ -393,6 +432,18 @@ class AnalizSekmesi(QWidget):
             kart_satir.addWidget(k)
         ana.addLayout(kart_satir)
 
+        cesni_satir = QHBoxLayout()
+        cesni_satir.setSpacing(6)
+        cesni_satir.addWidget(etiket('Alt çeşni:', C_TXT3, 11))
+        self.lbl_alt_cesni = etiket('—', C_GOLD, 11, kalin=True)
+        cesni_satir.addWidget(self.lbl_alt_cesni)
+        cesni_satir.addSpacing(24)
+        cesni_satir.addWidget(etiket('Üst çeşni:', C_TXT3, 11))
+        self.lbl_ust_cesni = etiket('—', C_ORG, 11, kalin=True)
+        cesni_satir.addWidget(self.lbl_ust_cesni)
+        cesni_satir.addStretch()
+        ana.addLayout(cesni_satir)
+
         ana.addWidget(ayrac())
 
         self.lbl_perdeler_baslik = etiket('Perdeler', C_TXT2, 11)
@@ -465,6 +516,9 @@ class AnalizSekmesi(QWidget):
         self.k_guclu.guncelle(str(makam.güçlü),   C_ORG)
         self.k_yeden.guncelle(str(makam.yeden),    C_BLUE)
         self.k_seyir.guncelle(f"{seyir_ikon} {makam.seyir}", C_GREEN)
+        alt, ust = self.naz.çeşniler(makam.isim)
+        self.lbl_alt_cesni.setText(alt)
+        self.lbl_ust_cesni.setText(ust)
 
         for i in reversed(range(self.perde_satir.count())):
             item = self.perde_satir.itemAt(i)
@@ -594,6 +648,9 @@ class MakamKarti(QFrame):
         bas.addWidget(btn_kaldir)
         ana.addLayout(bas)
 
+        alt, ust = naz.çeşniler(isim)
+        ana.addWidget(etiket(f"Alt: {alt}   ·   Üst: {ust}", C_TXT2, 11))
+
         self.diyagram = MezanDiyagrami()
         self.diyagram.setFixedHeight(75)
         self.diyagram.makam_yukle(makam_obj, naz, vurgu=vurgu_kume)
@@ -657,6 +714,10 @@ class MukayeseSekmesi(QWidget):
         self._sirayla_stop.set()
         self.setStyleSheet(f"background:{C_BG};")
         self._kurulum()
+        kayitli = kiyas_oku()
+        if kayitli:
+            self._secili_isimler = [i for i in kayitli if i in self.makam_listesi]
+            self._yeniden_ciz()
 
     def _kurulum(self):
         ana = QVBoxLayout(self)
@@ -790,6 +851,7 @@ class MukayeseSekmesi(QWidget):
 
     def _yeniden_ciz(self):
         self._dur_hepsi()
+        kiyas_yaz(self._secili_isimler)
         for kart in self._kartlar:
             self.kart_layout.removeWidget(kart)
             kart.deleteLater()
@@ -1185,7 +1247,7 @@ class SolfejSekmesi(QWidget):
                 try:
                     if ney is not None:
                         ney.bas('solfej', perde_midi(self.naz.isimden_perdeye(prd) if ',' not in prd else prd,
-                                                     nazariyat=self.naz))
+                                                     nazariyat=self.naz) + NEY_OKTAV)
                         dur.wait(0.9)
                         ney.birak('solfej')
                     else:

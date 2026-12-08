@@ -1,0 +1,189 @@
+import {
+  el, makamBilgi, komaAdı, seyirNotaları, seçiliMakam, makamSeçici, rastgele, karıştır, ARALIK_ADI,
+  frekansKoma, notaÇal,
+} from "../ortak.js";
+import { sıraÇal, sus } from "../ses.js";
+import { tasfiye, perdeMidi } from "../nazariyat.js";
+import { mikrofonAç } from "../perde-bul.js";
+
+function skorOku(ad) {
+  try { return JSON.parse(localStorage.getItem("makamlab.skor." + ad)) || { doğru: 0, toplam: 0 }; } catch { return { doğru: 0, toplam: 0 }; }
+}
+function skorArt(ad, doğru) {
+  const s = skorOku(ad);
+  s.toplam++; if (doğru) s.doğru++;
+  localStorage.setItem("makamlab.skor." + ad, JSON.stringify(s));
+  return s;
+}
+const skorYazısı = s => (s.toplam ? `${s.doğru} / ${s.toplam} doğru` : "Henüz soru yok");
+
+const KOLAY = ["rast", "ussak", "hicaz", "huseyni", "kurdi", "saba", "segah", "nihavend", "huzzam", "bayati", "karcigar", "hicazkar", "muhayyer", "neva"];
+
+function makamBul(kap, naz) {
+  const temsil = [...naz.makamAileleri().keys()];
+  let seviye = localStorage.getItem("makamlab.seviye") || "kolay";
+  const havuz = () => {
+    if (seviye === "kolay") { const h = temsil.filter(i => KOLAY.includes(tasfiye(i))); if (h.length >= 4) return h; }
+    return temsil;
+  };
+  let soru = null, cevaplandı = false;
+  const skor = el("span", { sınıf: "skor" }, skorYazısı(skorOku("makam")));
+  const şıklar = el("div", { sınıf: "şıklar" });
+  const durum = el("p", { sınıf: "durum", "aria-live": "polite" }, "Bir makamın seyri çalınacak; hangisi olduğunu bulun. Perdece ikiz makamlar tek sayılır.");
+  const seviyeSeç = el("select", { "aria-label": "Seviye" },
+    el("option", { value: "kolay" }, "Bilinen makamlar"), el("option", { value: "hepsi" }, "Bütün makamlar"));
+  seviyeSeç.value = seviye;
+  seviyeSeç.addEventListener("change", () => { seviye = seviyeSeç.value; localStorage.setItem("makamlab.seviye", seviye); });
+  const dinle = () => soru && sıraÇal(seyirNotaları(naz, makamBilgi(naz, soru), "seyir"));
+  const ileri = el("button", { sınıf: "birincil", onclick: () => yeni() }, "▶ Soruyu dinle");
+  const tekrar = el("button", { onclick: dinle, disabled: true }, "↺ Tekrar dinle");
+
+  function yeni() {
+    const h = havuz();
+    soru = rastgele(h);
+    cevaplandı = false;
+    tekrar.disabled = false;
+    ileri.textContent = "Sonraki soru →";
+    durum.textContent = "Dinleyin ve makamı seçin.";
+    şıklar.replaceChildren(...karıştır([soru, ...karıştır(h.filter(x => x !== soru)).slice(0, 3)])
+      .map(ş => el("button", { sınıf: "şık", onclick: e => cevap(ş, e.currentTarget) }, ş)));
+    dinle();
+  }
+
+  function cevap(ş, düğme) {
+    if (cevaplandı) return;
+    cevaplandı = true;
+    const doğru = ş === soru;
+    skor.textContent = skorYazısı(skorArt("makam", doğru));
+    şıklar.querySelectorAll(".şık").forEach(x => { if (x.textContent === soru) x.classList.add("doğru"); });
+    if (!doğru) düğme.classList.add("yanlış");
+    const ikiz = naz.dizİkizleri(soru);
+    durum.replaceChildren(doğru ? "Doğru! " : `Olmadı; doğrusu ${soru}. `,
+      ikiz.length ? `Perdece ikizi: ${ikiz.join(", ")}. ` : "",
+      el("a", { href: "#/rehber/" + encodeURIComponent(soru) }, soru + " makamını incele"));
+  }
+
+  kap.append(el("div", { sınıf: "araç-çubuğu" }, el("label", {}, "Seviye ", seviyeSeç), skor),
+    el("div", { sınıf: "düğmeler" }, ileri, tekrar), şıklar, durum);
+}
+
+const ARALIKLAR = [["b", 4], ["s", 5], ["k", 8], ["t", 9], ["a", 12]];
+
+function aralıkTanı(kap) {
+  let soru = null, cevaplandı = false;
+  const skor = el("span", { sınıf: "skor" }, skorYazısı(skorOku("aralık")));
+  const durum = el("p", { sınıf: "durum", "aria-live": "polite" }, "İki perde ardarda çalınacak; aralarındaki aralığı bulun.");
+  const dinle = () => soru && sıraÇal([
+    { midi: perdeMidi(soru.taban), süre: 0.9 }, { midi: null, süre: 0.15 },
+    { midi: perdeMidi(soru.taban + soru.koma), süre: 1.1, legato: 0.97 }]);
+  const şıklar = el("div", { sınıf: "şıklar" }, ARALIKLAR.map(([h, k]) =>
+    el("button", { sınıf: "şık", "data-koma": k, onclick: e => cevap(k, e.currentTarget) }, ARALIK_ADI[h])));
+  const ileri = el("button", { sınıf: "birincil", onclick: () => yeni() }, "▶ Soruyu dinle");
+  const tekrar = el("button", { onclick: dinle, disabled: true }, "↺ Tekrar dinle");
+
+  function yeni() {
+    const [, koma] = rastgele(ARALIKLAR);
+    soru = { taban: Math.floor(Math.random() * 32), koma };
+    cevaplandı = false;
+    tekrar.disabled = false;
+    ileri.textContent = "Sonraki soru →";
+    şıklar.querySelectorAll(".şık").forEach(x => x.classList.remove("doğru", "yanlış"));
+    durum.textContent = "Dinleyin ve aralığı seçin.";
+    dinle();
+  }
+
+  function cevap(k, düğme) {
+    if (!soru || cevaplandı) return;
+    cevaplandı = true;
+    const doğru = k === soru.koma;
+    skor.textContent = skorYazısı(skorArt("aralık", doğru));
+    şıklar.querySelectorAll(".şık").forEach(x => { if (Number(x.dataset.koma) === soru.koma) x.classList.add("doğru"); });
+    if (!doğru) düğme.classList.add("yanlış");
+    durum.textContent = (doğru ? "Doğru! " : "Olmadı. ") + `İki perde arası ${soru.koma} koma.`;
+  }
+
+  kap.append(el("div", { sınıf: "araç-çubuğu" }, skor), el("div", { sınıf: "düğmeler" }, ileri, tekrar), şıklar, durum);
+}
+
+function solfej(kap, naz) {
+  let makam = seçiliMakam(), sıra = [], i = 0, tutma = 0, önceki = 0, kapat = null;
+  const çipler = el("div", { sınıf: "solfej-dizi" });
+  const durum = el("p", { sınıf: "durum", "aria-live": "polite" });
+  const canlı = el("div", { sınıf: "solfej-canlı" }, "—");
+  const mikDüğme = el("button", { sınıf: "birincil", onclick: () => (kapat ? durdur() : başlat()) }, "🎤 Başla");
+  const seçici = makamSeçici(naz, makam, v => { makam = v; kur(); });
+
+  function kur() {
+    const b = makamBilgi(naz, makam);
+    sıra = [...b.komalar, ...b.komalar.slice(0, -1).reverse()];
+    i = 0; tutma = 0;
+    çipler.replaceChildren(...sıra.map((k, j) => el("button", { sınıf: "çip-perde", onclick: () => { i = j; işaretle(); notaÇal(k); } }, komaAdı(naz, k))));
+    işaretle();
+  }
+
+  function işaretle() {
+    çipler.querySelectorAll(".çip-perde").forEach((x, j) => {
+      x.classList.toggle("tamam", j < i);
+      x.classList.toggle("sıradaki", j === i);
+    });
+    durum.textContent = i >= sıra.length ? "Tebrikler, diziyi bitirdiniz!" : `Sıradaki perde: ${komaAdı(naz, sıra[i])}`;
+  }
+
+  async function başlat() {
+    try {
+      kapat = await mikrofonAç(ölç);
+      mikDüğme.textContent = "■ Durdur";
+      önceki = performance.now();
+    } catch (e) {
+      durum.textContent = "Mikrofon açılamadı: tarayıcıdan izin verin. (" + e.name + ")";
+    }
+  }
+  function durdur() { kapat?.(); kapat = null; mikDüğme.textContent = "🎤 Başla"; }
+
+  function ölç(s) {
+    const şimdi = performance.now(), dt = şimdi - önceki;
+    önceki = şimdi;
+    if (i >= sıra.length) return;
+    if (!s.f) { tutma = 0; canlı.textContent = "…"; canlı.className = "solfej-canlı"; return; }
+    const k = frekansKoma(s.f), h = sıra[i];
+    const fark = k - (h + 53 * Math.round((k - h) / 53));
+    const sent = fark * 1200 / 53;
+    canlı.textContent = `${sent >= 0 ? "+" : "−"}${Math.abs(sent).toFixed(0)} sent`;
+    const iyi = Math.abs(sent) < 25;
+    canlı.className = "solfej-canlı " + (iyi ? "iyi" : Math.abs(sent) < 60 ? "yakın" : "uzak");
+    tutma = iyi ? tutma + dt : 0;
+    if (tutma > 400) { i++; tutma = 0; işaretle(); }
+  }
+
+  kap.append(
+    el("div", { sınıf: "araç-çubuğu" }, el("label", {}, "Makam ", seçici), mikDüğme,
+      el("button", { onclick: () => i < sıra.length && notaÇal(sıra[i]) }, "▶ Perdeyi çal"),
+      el("button", { onclick: () => { i = 0; işaretle(); } }, "↺ Baştan")),
+    çipler, canlı, durum,
+    el("p", { sınıf: "ipucu" }, "Dizi önce çıkılır, sonra inilir. Perdeyi 25 sent içinde kısa bir süre tutunca sıradakine geçilir; hangi oktavda söylediğiniz fark etmez. Rast frekansı Akort sayfasından ayarlanır."));
+  kur();
+  return () => durdur();
+}
+
+export function aç(kap, naz) {
+  let sekme = sessionStorage.getItem("makamlab.kulak") || "makam";
+  let kapatıcı = null;
+  const çubuk = el("div", { sınıf: "sekmeler", role: "tablist" });
+  const içerik = el("div", { sınıf: "kulak-içerik" });
+  kap.append(el("div", { sınıf: "kulak" }, el("h2", {}, "Kulak eğitimi"), çubuk, içerik));
+  const SEKMELER = { makam: ["Makam bul", makamBul], aralık: ["Aralık tanı", aralıkTanı], solfej: ["Solfej", solfej] };
+
+  function çiz() {
+    if (kapatıcı) kapatıcı();
+    kapatıcı = null;
+    sus();
+    çubuk.replaceChildren(...Object.entries(SEKMELER).map(([k, [ad]]) => el("button", {
+      role: "tab", "aria-selected": sekme === k ? "true" : "false", sınıf: sekme === k ? "seçili" : "",
+      onclick: () => { sekme = k; sessionStorage.setItem("makamlab.kulak", k); çiz(); },
+    }, ad)));
+    içerik.replaceChildren();
+    kapatıcı = SEKMELER[sekme][1](içerik, naz) || null;
+  }
+  çiz();
+  return { kapat() { if (kapatıcı) kapatıcı(); } };
+}

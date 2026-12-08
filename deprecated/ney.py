@@ -5,7 +5,7 @@ import numpy as np
 
 ORAN = 44100
 BLOK = 512
-KAZANC = 0.26
+KAZANC = 0.284
 
 
 class _Ortalama:

@@ -1,6 +1,10 @@
+import os
+
+KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
 def ses_kutuphanesi():
-    import os
-    yol = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "sf2", "GeneralUser-GS.sf2")
+    yol = os.path.join(KOK, "data", "sf2", "GeneralUser-GS.sf2")
     if not os.path.exists(yol): return "general_midi"
     if os.name != "nt": return yol
     import ctypes
@@ -96,6 +100,53 @@ def tr_sirala(isimler):
     return sorted(isimler, key=tr_anahtar)
 
 
+ÇEŞNİ_TÜRÜ = {"3": "üçlüsü", "4": "dörtlüsü", "5": "beşlisi"}
+
+
+def tr_buyuk_bas(ibare):
+    ibare = str(ibare).strip()
+    if not ibare:
+        return ibare
+    bas = {"i": "İ", "ı": "I"}.get(ibare[0], ibare[0].upper())
+    return bas + ibare[1:]
+
+
+def bulunma_eki(ad):
+    ad = str(ad).strip()
+    ince = None
+    for h in reversed(ad.lower()):
+        if h in "aıouâû":
+            ince = False
+            break
+        if h in "eiöüî":
+            ince = True
+            break
+    sert = ad[-1:].lower() in "fstkçşhp"
+    return "'%s%s" % ("t" if sert else "d", "e" if ince else "a")
+
+
+def çeşni_yazısı(hücre, derece_adı=None):
+    if hücre is None or str(hücre).strip().lower() in ("", "nan"):
+        return "—"
+    parçalar = []
+    for parça in str(hücre).split("+"):
+        parça = parça.strip()
+        if not parça:
+            continue
+        ad, _, demir = parça.partition("@")
+        isim, _, boy = ad.partition(",")
+        metin = tr_buyuk_bas(isim)
+        boy = boy.strip()
+        if boy:
+            metin += " " + ÇEŞNİ_TÜRÜ.get(boy, boy + "'li")
+        demir = demir.strip()
+        if demir:
+            ad = derece_adı(int(demir)) if derece_adı and demir.isdigit() else None
+            metin += f" ({ad}{bulunma_eki(ad)})" if ad else f" ({demir}. derecede)"
+        parçalar.append(metin)
+    return " + ".join(parçalar) or "—"
+
+
 def find_key(diz, value):
     for key, val in diz.items():
         if val == value:
@@ -106,9 +157,9 @@ class Nazariyat():
     def __init__(self):
         import pandas as pd
 
-        self.perde = pd.read_csv("perde.txt", sep=":")
-        self.çeşni = pd.read_csv("çeşni.txt", sep=":")
-        self.dizi = pd.read_csv("dizi.txt", sep=":")
+        self.perde = pd.read_csv(os.path.join(KOK, "perde.txt"), sep=":")
+        self.çeşni = pd.read_csv(os.path.join(KOK, "çeşni.txt"), sep=":")
+        self.dizi = pd.read_csv(os.path.join(KOK, "dizi.txt"), sep=":")
 
         self.fıtri_dizi = "TTBTTBT"
         self.fıtri_perdeler = ["sol", "la", "si", "do", "re", "mi", "fa"]
@@ -319,6 +370,31 @@ class Nazariyat():
                                                 abs(a - orta - kay), ün(a)))
                 return self.koma_ekle(self.isimden_perdeye(self.komadan_isme[k]), -kay)
         return None
+
+    def çeşniler(self, isim):
+        bellek = self.__dict__.setdefault("_çeşni_bellek", {})
+        if isim in bellek:
+            return bellek[isim]
+        satır = self.dizi[self.dizi["isim"] == isim]
+        if satır.empty:
+            return "—", "—"
+        satır = satır.iloc[0]
+        try:
+            perdeler = Makam(isim=isim, nazariyat=self).perdeler
+        except Exception:
+            perdeler = []
+
+        def derece_adı(d):
+            if not 1 <= d <= len(perdeler):
+                return None
+            try:
+                return str(self.perdeden_isme(perdeler[d - 1])).strip()
+            except Exception:
+                return None
+
+        bellek[isim] = (çeşni_yazısı(satır["alt"], derece_adı),
+                        çeşni_yazısı(satır["üst"], derece_adı))
+        return bellek[isim]
 
     def makam_sirasi(self):
         isimler = [str(i) for i in self.dizi["isim"]]

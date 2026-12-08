@@ -1,20 +1,42 @@
 # MakamLab
 
 Türk makam müziğini 53 eşit koma (AEU) üzerinden modelleyen, çalan ve
-dinleyerek tahlil eden bir kütüphane ve araç seti.
+dinleyerek tahlil eden bir atölye. Tarayıcıda çalışır:
+**[makamlab.github.io](https://makamlab.github.io)**
 
 ## Özellikler
 
+- **Makam rehberi** — dizi, durak, güçlü, yeden, tiz durak, seyir, alt ve
+  üst çeşniler; seyri ney sesiyle çalar, makamları yan yana karşılaştırır
+- **Klavye** — Türkçe Q üzerinde izomorfik ızgara; ara perdeler, oktav
+  kaydırma, dokunmatik ekran desteği
+- **Akort** — mikrofondan perde bulur, en yakın makam perdesinden sapmayı
+  sent cinsinden gösterir
+- **Kulak eğitimi** — makam bulma, aralık tanıma ve mikrofonla solfej
 - **53-TET nazariyat motoru** — perde, çeşni ve makam dizileri; her perde
-  `mutlak_koma` üzerinden tek hesapla seslendirilir
-- **43 makam**, TDV İslâm Ansiklopedisi'yle teyitli diziler; gövde aileleri
-  için bkz. [`aileler.md`](aileler.md)
-- **Klavye** (`klavye.py`) — Türkçe Q üzerinde izomorfik ızgara, 30 saz,
-  8 tema, koma kaydırma
-- **Akort** (`akort.py`) — mikrofondan makam perdelerine göre akort ve
-  isabet ölçümü
-- **Tahlil** (`tahlil.py`) — makam bulma, mukayese ve dizi talimi
-- **Taksim** — `Makam.taksim()`, deneysel ve rastgele
+  `mutlak_koma` üzerinden tek hesapla seslendirilir. Diziler TDV İslâm
+  Ansiklopedisi'yle teyitlidir; gövde aileleri için bkz.
+  [`aileler.md`](aileler.md)
+
+Ses, tarayıcıda Web Audio ile sentezlenen neydir; bir şey indirilmez,
+mikrofon sesi cihazdan çıkmaz.
+
+## Yerelde çalıştırma
+
+Site derleme istemez; veri dosyaları `fetch` ile okunduğu için bir sunucu
+gerekir:
+
+```bash
+python -m http.server 8000
+```
+
+ve tarayıcıda `http://localhost:8000` açılır.
+
+## Python sürümü (eski)
+
+Eski PySide6 uygulamaları ve Python kütüphanesi `deprecated/` altındadır;
+veri dosyalarını depo kökünden okur. Aşağıdaki klavye ve kullanım notları
+bu sürüme aittir.
 
 ## Klavye
 
