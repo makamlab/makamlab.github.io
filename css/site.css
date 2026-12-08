@@ -32,7 +32,8 @@ button, select, input { font: inherit; color: inherit; }
 .marka:hover .marka-simge { transform: rotate(-8deg) scale(1.05); }
 .marka-yazı { display: flex; flex-direction: column; }
 .marka-ad { font-family: var(--başlık-tipi); font-size: 1.35rem; font-weight: 700; color: var(--vurgu); }
-.marka-alt { font-size: .72rem; color: var(--soluk); }
+.marka-alt { font-family: var(--başlık-tipi); font-style: italic; font-size: .82rem; color: #b07d35; letter-spacing: .02em; }
+@media (prefers-color-scheme: dark) { .marka-alt { color: #d9ad66; } }
 #gezinti { display: flex; gap: .25rem; margin-left: auto; overflow-x: auto; }
 #gezinti a { padding: .45rem .8rem; border-radius: 999px; text-decoration: none; color: var(--yazı); white-space: nowrap; }
 #gezinti a:hover { background: var(--vurgu-açık); }
@@ -88,16 +89,16 @@ select, input[type=number], input[type=search] { padding: .45rem .6rem; border-r
 .künye dd { margin: 0; font-weight: 600; }
 .ara-başlık { margin: 1.4rem 0 .5rem; }
 
-.merdiven-kap { overflow-x: auto; padding: .4rem 0 .8rem; }
-.merdiven { display: flex; align-items: stretch; min-width: max-content; isolation: isolate; }
-.basamak { flex-direction: column; justify-content: center; min-width: 76px; padding: .5rem .4rem; border-radius: 10px; border: 1px solid var(--çizgi-koyu); border-top: 5px solid var(--çizgi-koyu); background: var(--kart); text-align: center; }
-.basamak .ad { font-weight: 600; font-size: .9rem; }
+.merdiven-kap { padding: .4rem 0 .8rem; }
+.merdiven { display: flex; align-items: stretch; width: 100%; isolation: isolate; }
+.basamak { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: .15rem; padding: .5rem .2rem; border-radius: 10px; border: 1px solid var(--çizgi-koyu); border-top: 5px solid var(--çizgi-koyu); background: var(--kart); text-align: center; }
+.basamak .ad { font-weight: 600; font-size: clamp(.68rem, 1.05vw, .88rem); line-height: 1.15; }
 .basamak .koma { font-size: .72rem; color: var(--soluk); }
 .basamak.durak, .tuş.durak { border-top-color: var(--durak); }
 .basamak.güçlü, .tuş.güçlü { border-top-color: var(--güçlü); }
 .basamak.yeden, .tuş.yeden { border-top-color: var(--yeden); }
 .basamak.alternatif, .tuş.alternatif { border-style: dashed; border-top-style: solid; border-top-color: var(--alternatif); }
-.aralık { display: flex; flex-direction: column; align-items: center; justify-content: center; width: calc(var(--k) * 6px + 12px); min-width: 22px; position: relative; color: var(--soluk); }
+.aralık { flex: 0 1 calc(var(--k) * 2.2px + 16px); min-width: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; color: var(--soluk); }
 .aralık::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid var(--çizgi-koyu); z-index: -1; }
 .aralık b { background: var(--zemin); padding: 0 .25rem; font-size: .85rem; color: var(--yazı); }
 .aralık small { background: var(--zemin); padding: 0 .2rem; font-size: .68rem; }
@@ -196,6 +197,15 @@ td.alternatif .nokta { color: var(--alternatif); }
   .yan { position: static; max-height: 40vh; }
   .makam-baş h2 { font-size: 1.8rem; }
   .künye-öğe.geniş { grid-column: 1 / -1; }
+  .merdiven { flex-direction: column-reverse; max-width: 22rem; }
+  .basamak { flex: none; flex-direction: row; justify-content: space-between; align-items: baseline; padding: .5rem .9rem; border-top-width: 1px; border-left: 6px solid var(--çizgi-koyu); text-align: left; }
+  .basamak.durak { border-left-color: var(--durak); }
+  .basamak.güçlü { border-left-color: var(--güçlü); }
+  .basamak.yeden { border-left-color: var(--yeden); }
+  .basamak.alternatif { border-left-color: var(--alternatif); }
+  .basamak .ad { font-size: 1rem; }
+  .aralık { flex: none; height: calc(var(--k) * 1.6px + 16px); flex-direction: row; justify-content: flex-start; gap: .4rem; padding-left: 2.6rem; }
+  .aralık::before { left: 1.6rem; right: auto; top: 0; bottom: 0; border-top: 0; border-left: 2px solid var(--çizgi-koyu); }
   .klavye { --u: 58px; }
   .tuş-satırı.tiz, .tuş-satırı.pes { display: none; }
   .tuş-satırı.ara { padding-left: 0; }
