@@ -38,6 +38,8 @@ button, select, input { font: inherit; color: inherit; }
 #gezinti a { padding: .45rem .8rem; border-radius: 999px; text-decoration: none; color: var(--yazı); white-space: nowrap; }
 #gezinti a:hover { background: var(--vurgu-açık); }
 #gezinti a[aria-current] { background: var(--vurgu); color: var(--vurgu-yazı); }
+#gezinti .beta-im { font-size: .62em; margin-left: .25em; color: #b07d35; font-weight: 600; letter-spacing: .03em; }
+#gezinti a[aria-current] .beta-im { color: inherit; opacity: .85; }
 #gezinti .kısa { display: none; }
 .ses-ayar { display: flex; align-items: center; gap: .4rem; }
 .düzey { display: flex; align-items: center; gap: .3rem; }
