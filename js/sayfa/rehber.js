@@ -19,10 +19,19 @@ export function aç(kap, naz, arg) {
 
   const ara = el("input", { type: "search", placeholder: "Makam ara…", "aria-label": "Makam ara", sınıf: "arama" });
   const liste = el("div", { sınıf: "liste-gövde" });
-  const yan = el("aside", { sınıf: "yan", "aria-label": "Makamlar" }, ara, liste);
+  const çekmeceKapat = () => { yan.classList.remove("açık"); perde.classList.remove("açık"); document.body.classList.remove("çekmece-açık"); };
+  const çekmeceAç = () => { yan.classList.add("açık"); perde.classList.add("açık"); document.body.classList.add("çekmece-açık"); };
+  const yan = el("aside", { sınıf: "yan", "aria-label": "Makamlar" },
+    el("div", { sınıf: "çekmece-baş" }, el("span", {}, "Makamlar"),
+      el("button", { sınıf: "çekmece-kapat", onclick: çekmeceKapat, "aria-label": "Kapat" }, "✕")),
+    ara, liste);
+  const perde = el("div", { sınıf: "çekmece-perde", onclick: çekmeceKapat });
+  const açıcı = el("button", { sınıf: "çekmece-açıcı", onclick: çekmeceAç });
   const sekmeÇubuğu = el("div", { sınıf: "sekmeler", role: "tablist" });
   const içerik = el("div", { sınıf: "içerik" });
-  kap.append(el("div", { sınıf: "rehber" }, yan, el("section", { sınıf: "ana-bölme" }, sekmeÇubuğu, içerik)));
+  kap.append(el("div", { sınıf: "rehber" }, yan, perde, el("section", { sınıf: "ana-bölme" }, açıcı, sekmeÇubuğu, içerik)));
+  const kaçış = e => { if (e.key === "Escape") çekmeceKapat(); };
+  document.addEventListener("keydown", kaçış);
 
   function seç(u) {
     if (sekme === "kıyas") {
@@ -31,6 +40,7 @@ export function aç(kap, naz, arg) {
     } else {
       makamSeç(u);
       history.replaceState(null, "", "#/rehber/" + encodeURIComponent(u));
+      çekmeceKapat();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     çiz();
@@ -164,6 +174,9 @@ export function aç(kap, naz, arg) {
   function çiz() {
     sekmeÇiz();
     listeÇiz();
+    açıcı.replaceChildren(sekme === "kıyas"
+      ? el("span", {}, "＋ Makam ekle / çıkar")
+      : el("span", {}, el("small", {}, "Makam"), " ", el("b", {}, seçiliMakam())), el("span", { sınıf: "ok", "aria-hidden": "true" }, "▾"));
     (sekme === "kıyas" ? kıyasÇiz : makamÇiz)();
   }
 
@@ -173,5 +186,5 @@ export function aç(kap, naz, arg) {
     if (n?.koma != null) içerik.querySelectorAll(`[data-koma="${n.koma}"]`).forEach(x => x.classList.add("çalıyor"));
   });
   çiz();
-  return { kapat: dinlemeyiBırak };
+  return { kapat() { dinlemeyiBırak(); çekmeceKapat(); document.removeEventListener("keydown", kaçış); } };
 }

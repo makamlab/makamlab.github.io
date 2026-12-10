@@ -13,6 +13,13 @@ const SAYFALAR = {
   kulak: { ad: "Kulak Eğitimi", kısa: "Kulak", modül: kulak },
 };
 
+const SİMGELER = {
+  rehber: '<path d="M4 5.5C4 4.7 4.7 4 5.5 4H10c1.1 0 2 .9 2 2v14c0-.8-.7-1.5-1.5-1.5h-5c-.8 0-1.5-.7-1.5-1.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H14c-1.1 0-2 .9-2 2v14c0-.8.7-1.5 1.5-1.5h5c.8 0 1.5-.7 1.5-1.5z"/>',
+  klavye: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M12 5v14M16 5v14"/><path d="M8 5v8M12 5v8" stroke-width="3.2"/>',
+  akort: '<path d="M4 18a8 8 0 0 1 16 0"/><path d="M12 18l4-7"/><circle cx="12" cy="18" r="1.3" fill="currentColor"/>',
+  kulak: '<path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5.5 1.6"/><path d="M10 9.5a2 2 0 0 1 4 0c0 1.2-1.2 1.6-1.6 2.6"/>',
+};
+
 const BETA = (() => {
   const p = new URLSearchParams(location.search);
   if (p.has("beta")) {
@@ -28,12 +35,20 @@ const kap = document.getElementById("sayfa");
 const gezinti = document.getElementById("gezinti");
 
 function gezintiKur() {
-  gezinti.replaceChildren(...Object.entries(SAYFALAR).filter(([k]) => açık(k)).map(([k, s]) =>
-    el("a", { href: "#/" + k, "data-sayfa": k }, el("span", { sınıf: "uzun" }, s.ad), el("span", { sınıf: "kısa" }, s.kısa),
-      s.beta ? el("sup", { sınıf: "beta-im" }, "beta") : null)));
+  gezinti.replaceChildren(...Object.entries(SAYFALAR).filter(([k]) => açık(k)).map(([k, s]) => {
+    const simge = el("span", { sınıf: "nav-simge", "aria-hidden": "true" });
+    simge.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SİMGELER[k]}</svg>`;
+    return el("a", { href: "#/" + k, "data-sayfa": k }, simge, el("span", { sınıf: "uzun" }, s.ad), el("span", { sınıf: "kısa" }, s.kısa),
+      s.beta ? el("sup", { sınıf: "beta-im" }, "beta") : null);
+  }));
   const düzey = el("input", { type: "range", min: "0", max: "1.5", step: "0.05", value: String(sesDüzeyiOku()), "aria-label": "Ses düzeyi" });
   düzey.addEventListener("input", () => sesDüzeyi(Number(düzey.value)));
-  document.getElementById("ses-ayar").replaceChildren(
+  const sesKap = document.getElementById("ses-ayar");
+  const hoparlör = el("button", { sınıf: "hoparlör", title: "Ses düzeyi", "aria-label": "Ses düzeyi", "aria-expanded": "false",
+    onclick: e => { e.stopPropagation(); const a = sesKap.classList.toggle("açık"); hoparlör.setAttribute("aria-expanded", String(a)); } }, "🔊");
+  document.addEventListener("click", e => { if (!sesKap.contains(e.target)) { sesKap.classList.remove("açık"); hoparlör.setAttribute("aria-expanded", "false"); } });
+  sesKap.replaceChildren(
+    hoparlör,
     el("label", { sınıf: "düzey", title: "Ses düzeyi" }, el("span", { "aria-hidden": "true" }, "🔊"), düzey),
     el("button", { sınıf: "sus", onclick: sus, title: "Sus (Esc)", "aria-label": "Sus" }, "■"));
 }
@@ -42,6 +57,7 @@ function yönlen() {
   const [ad, ...kalan] = location.hash.replace(/^#\/?/, "").split("/");
   const sayfa = açık(ad) ? ad : "rehber";
   try { etkin?.kapat?.(); } catch (e) { console.error(e); }
+  document.getElementById("ses-ayar").classList.remove("açık");
   sus();
   kap.replaceChildren();
   const arg = kalan.length ? decodeURIComponent(kalan.join("/")) : "";

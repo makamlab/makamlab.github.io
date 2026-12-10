@@ -17,6 +17,8 @@ const SATIRLAR = [
     harf: ["Z", "X", "C", "V", "B", "N", "M", "Ö", "Ç"] },
 ];
 
+const DAR = matchMedia("(max-width: 700px)");
+
 export function aç(kap, naz, arg) {
   if (arg && naz.dizi.some(r => r.isim === arg)) makamSeç(arg);
   if (!naz.dizi.some(r => r.isim === seçiliMakam())) makamSeç("Rast");
@@ -24,7 +26,7 @@ export function aç(kap, naz, arg) {
   let b, baz, düzen = new Map();
   const basık = new Map();
 
-  const şimdi = el("div", { sınıf: "şimdi", "aria-live": "polite" }, "—");
+  const şimdi = el("div", { sınıf: "şimdi", "aria-live": "polite" }, el("span", { sınıf: "şimdi-ipucu" }, "Bir tuşa basın"));
   const oktavYazı = el("span", { sınıf: "oktav-yazı" });
   const rehberBağı = el("a", { sınıf: "düğme" }, "Rehberde aç");
   const seçici = makamSeçici(naz, seçiliMakam(), v => {
@@ -76,41 +78,56 @@ export function aç(kap, naz, arg) {
     düzen = new Map();
     ızgara.replaceChildren();
     const kay = oktav * b.cevrim;
-    for (const s of SATIRLAR) {
-      const satır = el("div", { sınıf: "tuş-satırı " + s.ad, style: `--kaydır:${s.kaydır}` });
-      s.kodlar.forEach((kod, i) => {
-        let k = null, sağ = null;
-        if (s.tür === "ara") k = i ? araK(i - 1, i) : null;
-        else {
-          const c = sütun(i);
-          if (c) {
-            k = c.k + s.oktav * b.cevrim;
-            const sa = araK(i, i + 1);
-            sağ = sa != null ? sa + s.oktav * b.cevrim : k + 5;
-          }
+    const tuşYap = (s, i) => {
+      const kod = s.kodlar[i];
+      let k = null, sağ = null;
+      if (s.tür === "ara") k = i ? araK(i - 1, i) : null;
+      else {
+        const c = sütun(i);
+        if (c) {
+          k = c.k + s.oktav * b.cevrim;
+          const sa = araK(i, i + 1);
+          sağ = sa != null ? sa + s.oktav * b.cevrim : k + 5;
         }
-        if (k != null) k += kay;
-        if (sağ != null) sağ += kay;
-        const tuş = el("button", {
-          sınıf: "tuş " + (k == null ? "boş" : rol(b, k)), "data-koma": k ?? "", tabindex: "-1",
-          disabled: k == null, "aria-label": k == null ? null : `${s.harf[i]}: ${komaAdı(naz, k)}`,
-        }, el("span", { sınıf: "harf" }, s.harf[i]), el("span", { sınıf: "ad" }, k == null ? "" : komaAdı(naz, k)));
-        if (k != null) {
-          düzen.set(kod, { k, sağ, tuş });
-          tuş.addEventListener("pointerdown", e => {
-            e.preventDefault();
-            try { tuş.setPointerCapture(e.pointerId); } catch { }
-            çal("p" + e.pointerId, kod, e.shiftKey);
-          });
-          const bitir = e => kaldır("p" + e.pointerId);
-          tuş.addEventListener("pointerup", bitir);
-          tuş.addEventListener("pointercancel", bitir);
-          tuş.addEventListener("lostpointercapture", bitir);
-          tuş.addEventListener("contextmenu", e => e.preventDefault());
-        }
-        satır.append(tuş);
-      });
-      ızgara.append(satır);
+      }
+      if (k != null) k += kay;
+      if (sağ != null) sağ += kay;
+      const tuş = el("button", {
+        sınıf: "tuş " + (k == null ? "boş" : rol(b, k)), "data-koma": k ?? "", tabindex: "-1",
+        disabled: k == null, "aria-label": k == null ? null : `${s.harf[i]}: ${komaAdı(naz, k)}`,
+      }, el("span", { sınıf: "harf" }, s.harf[i]), el("span", { sınıf: "ad" }, k == null ? "" : komaAdı(naz, k)));
+      if (k != null) {
+        const d = düzen.get(kod);
+        if (d) d.tuşlar.push(tuş); else düzen.set(kod, { k, sağ, tuşlar: [tuş] });
+        tuş.addEventListener("pointerdown", e => {
+          e.preventDefault();
+          try { tuş.setPointerCapture(e.pointerId); } catch { }
+          çal("p" + e.pointerId, kod, e.shiftKey);
+        });
+        const bitir = e => kaldır("p" + e.pointerId);
+        tuş.addEventListener("pointerup", bitir);
+        tuş.addEventListener("pointercancel", bitir);
+        tuş.addEventListener("lostpointercapture", bitir);
+        tuş.addEventListener("contextmenu", e => e.preventDefault());
+      }
+      return tuş;
+    };
+    const [, ARA, ANA] = SATIRLAR;
+    ızgara.classList.toggle("dar", DAR.matches);
+    if (DAR.matches) {
+      for (const [ilk, son] of [[5, 10], [0, 5]]) {
+        const ara = el("div", { sınıf: "tuş-satırı ara" });
+        for (let i = ilk + 1; i <= son; i++) ara.append(tuşYap(ARA, i));
+        const ana = el("div", { sınıf: "tuş-satırı ana" });
+        for (let i = ilk; i <= son; i++) ana.append(tuşYap(ANA, i));
+        ızgara.append(el("div", { sınıf: "blok" + (ilk ? " üst" : "") }, ara, ana));
+      }
+    } else {
+      for (const s of SATIRLAR) {
+        const satır = el("div", { sınıf: "tuş-satırı " + s.ad, style: `--kaydır:${s.kaydır}` });
+        s.kodlar.forEach((_, i) => satır.append(tuşYap(s, i)));
+        ızgara.append(satır);
+      }
     }
     oktavYazı.textContent = oktav === 0 ? "orta" : (oktav > 0 ? "+" : "−") + Math.abs(oktav) + " oktav";
   }
@@ -127,7 +144,7 @@ export function aç(kap, naz, arg) {
     if (!d) return;
     const k = shift && d.sağ != null ? d.sağ : d.k;
     basık.set(anahtar, kod);
-    d.tuş.classList.add("basık");
+    d.tuşlar.forEach(t => t.classList.add("basık"));
     bas(anahtar, perdeMidi(k));
     şimdi.textContent = komaAdı(naz, k);
   }
@@ -136,7 +153,7 @@ export function aç(kap, naz, arg) {
     const kod = basık.get(anahtar);
     if (kod == null) return;
     basık.delete(anahtar);
-    if (![...basık.values()].includes(kod)) düzen.get(kod)?.tuş.classList.remove("basık");
+    if (![...basık.values()].includes(kod)) düzen.get(kod)?.tuşlar.forEach(t => t.classList.remove("basık"));
     bırak(anahtar);
   }
 
@@ -155,6 +172,8 @@ export function aç(kap, naz, arg) {
   document.addEventListener("keydown", aşağı);
   document.addEventListener("keyup", yukarı);
   window.addEventListener("blur", hepsiniBırak);
+  const daralınca = () => { hepsiniBırak(); kur(); };
+  DAR.addEventListener("change", daralınca);
 
   kur();
   return {
@@ -162,6 +181,7 @@ export function aç(kap, naz, arg) {
       document.removeEventListener("keydown", aşağı);
       document.removeEventListener("keyup", yukarı);
       window.removeEventListener("blur", hepsiniBırak);
+      DAR.removeEventListener("change", daralınca);
       hepsiniBırak();
     },
   };
