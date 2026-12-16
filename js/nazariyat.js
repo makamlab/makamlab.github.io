@@ -6,7 +6,7 @@ const TR_ALFABE = "abcçdefgğhıijklmnoöprsştuüvyzqwx";
 const ÇEŞNİ_TÜRÜ = { "3": "üçlüsü", "4": "dörtlüsü", "5": "beşlisi" };
 const FITRI = ["sol", "la", "si", "do", "re", "mi", "fa"];
 const YARIM = [["si", "mi"], ["do", "fa"]];
-const KOMA = { b: 4, s: 5, m: 6, k: 8, t: 9, a: 12, "!": 0, "%": 1, "&": 2, "/": 3, "(": 7, ")": 10, "=": 11, "*": 13 };
+export const KOMA = { b: 4, s: 5, m: 6, k: 8, t: 9, a: 12, "!": 0, "%": 1, "&": 2, "/": 3, "(": 7, ")": 10, "=": 11, "*": 13 };
 const KOMA_DEGER = { sol: 0, la: 9, si: 18, do: 22, re: 31, mi: 40, fa: 44 };
 
 const TEBDIL = { "â": "a", "î": "i", "û": "u", "ı": "i", "ü": "u", "ö": "o", "ş": "s", "ğ": "g", "ç": "c" };

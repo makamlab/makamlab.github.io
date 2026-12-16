@@ -375,7 +375,7 @@ body::before { content: ""; position: fixed; inset: -20vmax; z-index: -1; pointe
 
 .tezgâh-baş h2 { margin: .2rem 0 .3rem; font-size: 2.2rem; }
 .tezgâh-baş p { margin: 0 0 1.2rem; color: var(--soluk); max-width: 70ch; }
-.tezgâh-gövde { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.6rem; align-items: start; }
+.tezgâh-gövde { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.6rem; align-items: start; }
 .tezgâh-adımlar { display: flex; flex-direction: column; gap: 1rem; }
 .tezgâh-adım { background: var(--kart); border: 1px solid var(--çizgi); border-radius: var(--yarıçap); padding: .9rem 1rem 1rem; box-shadow: var(--gölge); }
 .tezgâh-adım h3 { display: flex; align-items: center; gap: .55rem; margin: 0 0 .2rem; font-size: 1.15rem; }
@@ -391,6 +391,19 @@ body::before { content: ""; position: fixed; inset: -20vmax; z-index: -1; pointe
 .tezgâh-kart span { font-size: .85rem; color: var(--soluk); }
 .tezgâh-kart.seçili { border-color: var(--vurgu); background: var(--vurgu-açık); box-shadow: inset 0 0 0 1px var(--vurgu); }
 .tezgâh-kart.seçili b { color: var(--vurgu); }
+.tezgâh-kutular { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .55rem .5rem; }
+.tezgâh-kutu { grid-column: span 2; display: flex; flex-direction: column; gap: .25rem; padding: .5rem .55rem; border: 1px solid var(--çizgi); border-radius: 12px; background: var(--zemin, transparent); }
+.tezgâh-kutu.kutu-a { grid-column: 2 / span 2; }
+.tezgâh-kutu.kutu-u { grid-column: 4 / span 2; }
+.tezgâh-kutu .kutu-ad { font-size: .75rem; color: var(--soluk); }
+.tezgâh-kutu .kutu-baş { display: flex; justify-content: space-between; align-items: center; gap: .3rem; }
+.tezgâh-kutu select { width: 100%; min-width: 0; padding-left: .45rem; padding-right: 1.4rem; text-overflow: ellipsis; }
+.tezgâh-kutu .kilit { padding: .1rem .3rem; min-height: 0; font-size: .85rem; line-height: 1; border: none; background: none; box-shadow: none; }
+.tezgâh-kutu .kilit:disabled { opacity: .35; }
+.tezgâh-kutu.kilitli { border-color: var(--vurgu); box-shadow: inset 0 0 0 1px var(--vurgu); }
+.tezgâh-kutu.kilitli .kutu-ad { color: var(--vurgu); font-weight: 600; }
+.tezgâh-kutu.hesap select { color: var(--soluk); font-style: italic; }
+.tezgâh-kutu.boş { border-style: dashed; }
 .tezgâh-netice { position: sticky; top: 4.8rem; background: var(--kart); border: 1px solid var(--çizgi); border-radius: var(--yarıçap); padding: 1rem 1.2rem 1.2rem; box-shadow: var(--gölge); min-height: 12rem; }
 .tezgâh-netice .künye { margin: .8rem 0; }
 .tezgâh-netice .merdiven { flex-direction: column-reverse; max-width: 24rem; margin: 0 auto; }
@@ -419,5 +432,8 @@ body::before { content: ""; position: fixed; inset: -20vmax; z-index: -1; pointe
   .tezgâh-adım { padding: .8rem; }
   .tezgâh-çip { min-height: 44px; justify-content: center; }
   .tezgâh-netice { padding: .9rem; }
+  .tezgâh-kutular { gap: .45rem .3rem; }
+  .tezgâh-kutu { padding: .35rem .3rem; }
+  .tezgâh-kutu select { font-size: .85rem; padding: .35rem .2rem; appearance: none; -webkit-appearance: none; background-image: none; text-align: center; text-align-last: center; }
 }
 @media (prefers-reduced-motion: reduce) { .tezgâh-çip.seçili, .tezgâh-eşleşme { animation: none !important; } }
