@@ -5,6 +5,17 @@ import {
 import { sıraÇal, sus, çalanıDinle } from "../ses.js";
 import { tasfiye } from "../nazariyat.js";
 
+const OKUYUŞ = {
+  Saba: "Sabah ezanı",
+  Uşşak: "Öğle ezanı",
+  Rast: "İkindi ezanı",
+  Segah: "Akşam ezanı; bayram tekbiri ve salavat (Itrî)",
+  Hicaz: "Yatsı ezanı",
+  Hüseyni: "Selâ, çoğu zaman dilkeşhâverân geçkisiyle",
+  Nihavend: "Ara sıra ikindi yahut sabah ezanı",
+  Acemaşiran: "Sabah ezanında geçki",
+};
+
 export function aç(kap, naz, arg) {
   let sekme = sessionStorage.getItem("makamlab.rehberSekme") || "makam";
   if (arg.startsWith("karşılaştır")) {
@@ -18,13 +29,18 @@ export function aç(kap, naz, arg) {
   if (!naz.dizi.some(r => r.isim === seçiliMakam())) makamSeç("Rast");
 
   const ara = el("input", { type: "search", placeholder: "Makam ara…", "aria-label": "Makam ara", sınıf: "arama" });
+  let düzen = localStorage.getItem("makamlab.rehberDüzen") === "aile" ? "aile" : "alfabe";
+  const düzenSeçici = el("select", { "aria-label": "Sırala" },
+    el("option", { value: "alfabe" }, "Alfabetik"), el("option", { value: "aile" }, "Ailelere göre"));
+  düzenSeçici.value = düzen;
+  düzenSeçici.addEventListener("change", () => { düzen = düzenSeçici.value; localStorage.setItem("makamlab.rehberDüzen", düzen); listeÇiz(); });
   const liste = el("div", { sınıf: "liste-gövde" });
   const çekmeceKapat = () => { yan.classList.remove("açık"); perde.classList.remove("açık"); document.body.classList.remove("çekmece-açık"); };
   const çekmeceAç = () => { yan.classList.add("açık"); perde.classList.add("açık"); document.body.classList.add("çekmece-açık"); };
   const yan = el("aside", { sınıf: "yan", "aria-label": "Makamlar" },
     el("div", { sınıf: "çekmece-baş" }, el("span", {}, "Makamlar"),
       el("button", { sınıf: "çekmece-kapat", onclick: çekmeceKapat, "aria-label": "Kapat" }, "✕")),
-    ara, liste);
+    ara, el("label", { sınıf: "liste-düzen" }, "Sırala ", düzenSeçici), liste);
   const perde = el("div", { sınıf: "çekmece-perde", onclick: çekmeceKapat });
   const açıcı = el("button", { sınıf: "çekmece-açıcı", onclick: çekmeceAç });
   const sekmeÇubuğu = el("div", { sınıf: "sekmeler", role: "tablist" });
@@ -51,10 +67,11 @@ export function aç(kap, naz, arg) {
     const kıyas = new Set(kıyasOku());
     const seçili = seçiliMakam();
     liste.replaceChildren();
-    for (const [aile, üyeler] of naz.gövdeAileleri()) {
+    const öbekler = düzen === "aile" ? naz.gövdeAileleri() : new Map([[null, naz.makamSırası()]]);
+    for (const [aile, üyeler] of öbekler) {
       const görünür = üyeler.filter(u => !süz || tasfiye(u).includes(süz));
       if (!görünür.length) continue;
-      liste.append(el("h3", {}, aile === "Diğer" ? "Diğer" : aile + " ailesi"));
+      if (aile) liste.append(el("h3", {}, aile === "Diğer" ? "Diğer" : aile + " ailesi"));
       liste.append(el("ul", {}, görünür.map(u => {
         const etkin = sekme === "kıyas" ? kıyas.has(u) : u === seçili;
         return el("li", {}, el("button", {
@@ -84,6 +101,7 @@ export function aç(kap, naz, arg) {
     const başlık = el("header", { sınıf: "makam-baş" },
       el("h2", {}, isim),
       m.aile ? el("p", { sınıf: "aile" }, m.aile.split(",").map(a => a.trim()).join(" ve ") + " ailesinden") : null,
+      OKUYUŞ[isim] ? el("p", { sınıf: "okuyuş" }, "🕌 ", OKUYUŞ[isim]) : null,
       ikiz.length ? el("p", { sınıf: "ikizler" }, "Perdece ikizi: ", ikiz.map(i => el("button", { sınıf: "rozet", onclick: () => seç(i) }, i))) : null);
 
     const künye = el("dl", { sınıf: "künye" }, [

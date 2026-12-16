@@ -12,7 +12,7 @@ const SAYFALAR = {
   klavye: { ad: "Klavye", kısa: "Klavye", modül: klavye },
   akort: { ad: "Akort", kısa: "Akort", modül: akort, beta: true },
   kulak: { ad: "Kulak Eğitimi", kısa: "Kulak", modül: kulak },
-  tezgah: { ad: "Tezgâh", kısa: "Tezgâh", modül: tezgah, beta: true },
+  tezgah: { ad: "Tezgâh", kısa: "Tezgâh", modül: tezgah },
 };
 
 const SİMGELER = {
