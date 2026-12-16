@@ -194,7 +194,7 @@ export function aç(kap, naz, arg) {
     const b = makamBilgi(ö, TEZGAH_ADI), m = b.m;
     const son = b.komalar.length - 1, toplam = b.komalar[son] - b.durakK;
     const e = eşleştir(b);
-    netice.replaceChildren(
+    netice.replaceChildren(el("div", { sınıf: "netice-sol" },
       el("h3", { sınıf: "netice-baş" }, "Kurduğunuz makam"),
       eşleşmeKutusu(b, e),
       el("dl", { sınıf: "künye" }, [
@@ -208,9 +208,10 @@ export function aç(kap, naz, arg) {
         el("button", { onclick: () => sıraÇal(seyirNotaları(ö, b, "in")) }, "↘ İniş"),
         el("button", { onclick: sus }, "■ Sus"),
         el("a", { sınıf: "düğme", href: "#/klavye/" + encodeURIComponent("tezgâh:" + kod) }, "⌨ Klavyede çal")),
+      toplam !== 53 ? el("p", { sınıf: "ipucu" }, `Dizi ${toplam} koma tutuyor; tam sekizli 53 komadır.`) : ""),
+    el("div", { sınıf: "netice-sağ" },
       el("div", { sınıf: "merdiven-kap" }, merdivenÇiz(ö, b)),
-      lejant(),
-      toplam !== 53 ? el("p", { sınıf: "ipucu" }, `Dizi ${toplam} koma tutuyor; tam sekizli 53 komadır.`) : "");
+      lejant()));
   }
 
   function çiz() {
