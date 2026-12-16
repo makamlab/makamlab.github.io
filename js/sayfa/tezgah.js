@@ -210,7 +210,7 @@ export function aç(kap, naz, arg) {
         el("a", { sınıf: "düğme", href: "#/klavye/" + encodeURIComponent("tezgâh:" + kod) }, "⌨ Klavyede çal")),
       el("div", { sınıf: "merdiven-kap" }, merdivenÇiz(ö, b)),
       lejant(),
-      toplam !== 53 ? el("p", { sınıf: "ipucu" }, `Dizi ${toplam} koma tutuyor; tam sekizli 53 komadır.`) : null);
+      toplam !== 53 ? el("p", { sınıf: "ipucu" }, `Dizi ${toplam} koma tutuyor; tam sekizli 53 komadır.`) : "");
   }
 
   function çiz() {
