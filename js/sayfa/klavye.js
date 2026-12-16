@@ -1,4 +1,4 @@
-import { el, makamBilgi, komaAdı, seçiliMakam, makamSeç, makamSeçici, rol, lejant } from "../ortak.js";
+import { el, makamBilgi, komaAdı, seçiliMakam, makamSeç, makamSeçici, rol, lejant, TEZGAH_ADI, tezgâhSatırı } from "../ortak.js";
 import { bas, bırak } from "../ses.js";
 import { perdeMidi } from "../nazariyat.js";
 
@@ -20,6 +20,11 @@ const SATIRLAR = [
 const DAR = matchMedia("(max-width: 700px)");
 
 export function aç(kap, naz, arg) {
+  let tezgâh = null;
+  if (arg?.startsWith("tezgâh:")) {
+    const satır = tezgâhSatırı(naz, arg.slice(7));
+    if (satır) { naz = naz.özel(satır); tezgâh = arg.slice(7); makamSeç(TEZGAH_ADI); }
+  } else if (seçiliMakam() === TEZGAH_ADI) makamSeç("Rast");
   if (arg && naz.dizi.some(r => r.isim === arg)) makamSeç(arg);
   if (!naz.dizi.some(r => r.isim === seçiliMakam())) makamSeç("Rast");
   let oktav = Number(sessionStorage.getItem("makamlab.oktav") || 0);
@@ -31,7 +36,7 @@ export function aç(kap, naz, arg) {
   const rehberBağı = el("a", { sınıf: "düğme" }, "Rehberde aç");
   const seçici = makamSeçici(naz, seçiliMakam(), v => {
     makamSeç(v);
-    history.replaceState(null, "", "#/klavye/" + encodeURIComponent(v));
+    history.replaceState(null, "", "#/klavye/" + encodeURIComponent(v === TEZGAH_ADI && tezgâh ? "tezgâh:" + tezgâh : v));
     hepsiniBırak();
     kur();
     seçici.blur();
@@ -74,7 +79,9 @@ export function aç(kap, naz, arg) {
   function kur() {
     b = makamBilgi(naz, seçiliMakam());
     baz = b.ana.filter(p => naz.mutlakKoma(p) < b.durakK + b.cevrim);
-    rehberBağı.href = "#/rehber/" + encodeURIComponent(b.isim);
+    const tezgâhta = b.isim === TEZGAH_ADI;
+    rehberBağı.href = tezgâhta ? "#/tezgah/" + encodeURIComponent(tezgâh) : "#/rehber/" + encodeURIComponent(b.isim);
+    rehberBağı.textContent = tezgâhta ? "Tezgâh'a dön" : "Rehberde aç";
     düzen = new Map();
     ızgara.replaceChildren();
     const kay = oktav * b.cevrim;

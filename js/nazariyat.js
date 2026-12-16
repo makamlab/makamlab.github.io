@@ -322,6 +322,15 @@ export class Nazariyat {
     return s;
   }
 
+  özel(satır) {
+    const ö = Object.create(this);
+    ö.dizi = [...this.dizi.filter(r => r.isim !== satır.isim), satır];
+    ö._makam = new Map();
+    ö._çeşni = new Map();
+    ö._aileler = null;
+    return ö;
+  }
+
   makamSırası() {
     const isimler = this.dizi.map(r => r.isim);
     const öncelik = MAKAM_ONCELIK.filter(i => isimler.includes(i));

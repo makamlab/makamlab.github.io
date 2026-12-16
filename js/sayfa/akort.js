@@ -137,10 +137,18 @@ export function aç(kap, naz) {
     c.strokeStyle = renk("--vurgu");
     c.lineWidth = 2.5;
     c.beginPath();
-    let açık = false;
+    let açık = false, önceki = null;
+    const katla = k => {
+      const taban = k - 53 * Math.round((k - orta) / 53);
+      const adaylar = [taban - 53, taban, taban + 53].filter(x => x >= alt - 2 && x <= üst + 2);
+      if (!adaylar.length) return taban;
+      const ref = önceki ?? hedef ?? (b ? b.durakK : 0);
+      return adaylar.reduce((a, x) => (Math.abs(x - ref) < Math.abs(a - ref) ? x : a));
+    };
     for (const n of geçmiş) {
       if (n.k == null) { açık = false; continue; }
-      const kk = n.k - 53 * Math.round((n.k - orta) / 53);
+      const kk = katla(n.k);
+      önceki = kk;
       const x = 70 + (g - 70) * (1 - (şimdi - n.t) / PENCERE);
       if (açık) c.lineTo(x, yk(kk)); else c.moveTo(x, yk(kk));
       açık = true;

@@ -151,6 +151,50 @@ export function karıştır(l) {
   return a;
 }
 
+export function aralıkKutusu(fark, harf) {
+  harf = harf || { 4: "b", 5: "s", 8: "k", 9: "t", 12: "a" }[fark] || "";
+  const h = aralıkHarfi(harf);
+  return el("span", { sınıf: "aralık", style: `--k:${fark}`, title: ARALIK_ADI[harf] || fark + " koma" },
+    el("b", {}, h || "·"), el("small", {}, fark));
+}
+
+export function merdivenÇiz(naz, b) {
+  const m = b.m, son = m.perdeler.length - 1;
+  const merdiven = el("div", { sınıf: "merdiven", role: "list", "aria-label": "Dizi" });
+  const basamak = (k, ad, r) => el("button", {
+    sınıf: "basamak " + r, "data-koma": k, role: "listitem", title: `${ad} · çalmak için basın`, onclick: () => notaÇal(k),
+  }, el("span", { sınıf: "ad" }, ad), el("span", { sınıf: "koma" }, (k - b.durakK) + " k"));
+  if (b.yedenK != null) merdiven.append(basamak(b.yedenK, perdeAdı(naz, b.yedenP), "yeden"), aralıkKutusu(b.durakK - b.yedenK, null));
+  m.perdeler.forEach((p, i) => {
+    const k = b.komalar[i];
+    merdiven.append(basamak(k, perdeAdı(naz, p), rol(b, k)));
+    if (i < son) merdiven.append(aralıkKutusu(b.komalar[i + 1] - k, m.aralık[i]));
+  });
+  return merdiven;
+}
+
+export const TEZGAH_ADI = "Tezgâh makamı";
+
+export function tezgâhSatırı(naz, kod) {
+  const [durak, alt, üst, yer] = String(kod).split(":");
+  if (!durak || !alt || !üst) return null;
+  try {
+    naz.isimdenPerdeye(durak);
+    const çeşniler = naz.çeşniÇöz(alt + "+" + üst);
+    const perdeler = naz.aralıklardanPerdelere(naz.isimdenPerdeye(durak), çeşniler)[1];
+    const altUzun = naz.çeşniBul(alt).length;
+    const güçlüP = yer === "tiz" ? perdeler[perdeler.length - 1] : perdeler[altUzun];
+    let güçlü = "";
+    try { güçlü = String(naz.perdedenIsme(güçlüP)).trim(); } catch { }
+    return {
+      isim: TEZGAH_ADI, alt, "üst": üst, durak, yeden: "", seyir: yer === "tiz" ? "inici" : "çıkıcı",
+      "güçlü": güçlü, tiz: "", aile: "Tezgâh", yer: yer === "tiz" ? "tiz" : "orta",
+    };
+  } catch { return null; }
+}
+
+export const tezgâhKodu = s => [s.durak, s.alt, s.üst, s.yer].join(":");
+
 export function lejant() {
   return el("p", { sınıf: "lejant" },
     el("span", { sınıf: "durak" }, "durak"), el("span", { sınıf: "güçlü" }, "güçlü"),

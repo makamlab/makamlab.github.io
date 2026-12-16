@@ -1,6 +1,6 @@
 import {
   el, makamBilgi, perdeAdı, komaAdı, seyirNotaları, seçiliMakam, makamSeç, kıyasOku, kıyasYaz,
-  ARALIK_ADI, aralıkHarfi, rol, makamSeçici, notaÇal, lejant,
+  aralıkHarfi, rol, makamSeçici, notaÇal, lejant, merdivenÇiz,
 } from "../ortak.js";
 import { sıraÇal, sus, çalanıDinle } from "../ses.js";
 import { tasfiye } from "../nazariyat.js";
@@ -73,13 +73,6 @@ export function aç(kap, naz, arg) {
       }, a)));
   }
 
-  function aralıkKutusu(fark, harf) {
-    harf = harf || { 4: "b", 5: "s", 8: "k", 9: "t", 12: "a" }[fark] || "";
-    const h = aralıkHarfi(harf);
-    return el("span", { sınıf: "aralık", style: `--k:${fark}`, title: ARALIK_ADI[harf] || fark + " koma" },
-      el("b", {}, h || "·"), el("small", {}, fark));
-  }
-
   function makamÇiz() {
     const isim = seçiliMakam();
     history.replaceState(null, "", "#/rehber/" + encodeURIComponent(isim));
@@ -106,16 +99,7 @@ export function aç(kap, naz, arg) {
       el("button", { onclick: sus }, "■ Sus"),
       el("a", { sınıf: "düğme", href: "#/klavye/" + encodeURIComponent(isim) }, "⌨ Klavyede çal"));
 
-    const merdiven = el("div", { sınıf: "merdiven", role: "list", "aria-label": "Dizi" });
-    const basamak = (k, ad, r) => el("button", {
-      sınıf: "basamak " + r, "data-koma": k, role: "listitem", title: `${ad} · çalmak için basın`, onclick: () => notaÇal(k),
-    }, el("span", { sınıf: "ad" }, ad), el("span", { sınıf: "koma" }, (k - b.durakK) + " k"));
-    if (b.yedenK != null) merdiven.append(basamak(b.yedenK, perdeAdı(naz, b.yedenP), "yeden"), aralıkKutusu(b.durakK - b.yedenK, null));
-    m.perdeler.forEach((p, i) => {
-      const k = b.komalar[i];
-      merdiven.append(basamak(k, perdeAdı(naz, p), rol(b, k)));
-      if (i < son) merdiven.append(aralıkKutusu(b.komalar[i + 1] - k, m.aralık[i]));
-    });
+    const merdiven = merdivenÇiz(naz, b);
 
     const tablo = el("table", { sınıf: "perde-tablo" },
       el("thead", {}, el("tr", {}, ["Derece", "Perde", "Yazım", "Duraktan koma", "Sent", "Sonraki aralık"].map(x => el("th", { scope: "col" }, x)))),
