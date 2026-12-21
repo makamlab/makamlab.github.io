@@ -448,3 +448,5 @@ body::before { content: ""; position: fixed; inset: -20vmax; z-index: -1; pointe
 .rozet.etkin { background: var(--vurgu); color: #fff; }
 a.rozet { display: inline-block; text-decoration: none; margin-bottom: .3rem; border: 1px solid var(--çizgi-koyu); background: var(--kart); color: var(--yazı); }
 a.rozet:hover { background: var(--vurgu-açık); }
+.makam-düğme small.şifre { margin-left: .5rem; color: var(--soluk); font-size: .75rem; letter-spacing: .08em; }
+.makam-baş b.şifre { letter-spacing: .12em; color: var(--vurgu); }

@@ -13,11 +13,24 @@ const parçalar = h => String(h ?? "").split("+").map(p => p.trim()).filter(Bool
 });
 
 export function aç(kap, naz, arg) {
-  const çeşniler = naz.çeşni.map(r => ({ isim: String(r.isim).trim(), şifre: String(r["çeşni"]).trim() }))
-    .filter(ç => ç.isim && ç.şifre)
-    .map(ç => ({ ...ç, ad: çeşniAdı(ç.isim), adımlar: [...ç.şifre].map(h => KOMA[h.toLowerCase()] ?? 0) }))
-    .sort((a, b) => a.ad.localeCompare(b.ad, "tr") || a.adımlar.length - b.adımlar.length);
-  const bul = isim => çeşniler.find(ç => tasfiye(ç.isim) === tasfiye(isim));
+  const kur = (isim, şifre, türetilmiş = false) => ({
+    isim, şifre, türetilmiş, kök: tasfiye(isim.split(",")[0]), ad: çeşniAdı(isim), adımlar: [...şifre].map(h => KOMA[h.toLowerCase()] ?? 0),
+  });
+  const tümü = naz.çeşni.map(r => [String(r.isim).trim(), String(r["çeşni"]).trim()]).filter(([i, ş]) => i && ş).map(([i, ş]) => kur(i, ş));
+  const çeşniler = [...new Set(tümü.map(ç => ç.kök))].map(kök => {
+    const aynı = tümü.filter(ç => ç.kök === kök);
+    const beşli = aynı.find(ç => ç.adımlar.length === 4);
+    if (beşli) return beşli;
+    const dörtlü = aynı.find(ç => ç.adımlar.length === 3);
+    if (!dörtlü || kök === "saba") return dörtlü ?? aynı[0];
+    return kur(dörtlü.isim.split(",")[0] + ",5", dörtlü.şifre + "T", true);
+  }).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+  const bul = isim => {
+    const t = tasfiye(isim);
+    return çeşniler.find(ç => tasfiye(ç.isim) === t) ?? çeşniler.find(ç => ç.kök === tasfiye(String(isim).split(",")[0]));
+  };
+  const tamBul = isim => tümü.find(ç => tasfiye(ç.isim) === tasfiye(isim));
+  const harfler = ç => [...ç.şifre].map(h => h.toUpperCase()).join(" ");
   const boy = ç => ç.adımlar.reduce((t, x) => t + x, 0);
   const kGüvenli = isim => { try { return naz.mutlakKoma(naz.isimdenPerdeye(isim)); } catch { return null; } };
   const perdeler = [...naz.komadanIsme.entries()].sort((a, b) => a[0] - b[0]).map(([k, a]) => [k, String(a).trim()]);
@@ -59,22 +72,22 @@ export function aç(kap, naz, arg) {
     const görünür = çeşniler.filter(ç => !süz || tasfiye(ç.ad).includes(süz) || tasfiye(ç.isim).includes(süz));
     liste.replaceChildren(görünür.length ? el("ul", {}, görünür.map(ç => el("li", {}, el("button", {
       sınıf: "makam-düğme" + (ç === seçili ? " etkin" : ""), "aria-pressed": ç === seçili ? "true" : "false", onclick: () => seç(ç),
-    }, ç.ad)))) : el("p", { sınıf: "ipucu" }, "Eşleşen çeşni yok."));
+    }, ç.ad, el("small", { sınıf: "şifre" }, harfler(ç)))))) : el("p", { sınıf: "ipucu" }, "Eşleşen çeşni yok."));
   }
 
   function kullanımlar(ç) {
     const makamlar = [], duraklar = new Map();
     for (const r of naz.dizi) {
       const alt = parçalar(r.alt), üst = parçalar(r["üst"]);
-      const altVar = alt.some(p => tasfiye(p.isim) === tasfiye(ç.isim));
-      const üstVar = üst.some(p => tasfiye(p.isim) === tasfiye(ç.isim));
+      const aynı = p => p && tasfiye(p.isim.split(",")[0]) === ç.kök;
+      const altVar = alt.some(aynı), üstVar = üst.some(aynı);
       if (!altVar && !üstVar) continue;
       makamlar.push(String(r.isim).trim());
       const d = kGüvenli(r.durak);
       if (d == null) continue;
-      if (altVar && alt[0] && tasfiye(alt[0].isim) === tasfiye(ç.isim)) duraklar.set(d, (duraklar.get(d) ?? 0) + 1);
-      const ilkÜst = üst[0], ilkAlt = alt[0] && bul(alt[0].isim);
-      if (üstVar && ilkÜst && !ilkÜst.demir && tasfiye(ilkÜst.isim) === tasfiye(ç.isim) && ilkAlt) {
+      if (aynı(alt[0])) duraklar.set(d, (duraklar.get(d) ?? 0) + 1);
+      const ilkÜst = üst[0], ilkAlt = alt[0] && tamBul(alt[0].isim);
+      if (üstVar && ilkÜst && !ilkÜst.demir && aynı(ilkÜst) && ilkAlt) {
         const k = d + boy(ilkAlt);
         duraklar.set(k, (duraklar.get(k) ?? 0) + 1);
       }
@@ -112,7 +125,8 @@ export function aç(kap, naz, arg) {
     const rozet = (yazı, f, etkin = false) => el("button", { sınıf: "rozet" + (etkin ? " etkin" : ""), onclick: f }, yazı);
     içerik.replaceChildren(...[
       el("div", { sınıf: "makam-baş" }, el("h2", {}, seçili.ad),
-        el("p", { sınıf: "ipucu" }, `${komalar.length} perde, ${boy(seçili)} koma`)),
+        el("p", { sınıf: "ipucu" }, el("b", { sınıf: "şifre" }, harfler(seçili)), ` · ${komalar.length} perde, ${boy(seçili)} koma`,
+          seçili.türetilmiş ? " · dörtlüsüne tanini eklenerek" : "")),
       el("div", { sınıf: "çeşni-durak" },
         el("label", {}, "Durak ", durakSeçici),
         duraklar.length ? el("p", { sınıf: "ikizler" }, "Makamlarda durduğu perdeler: ",
