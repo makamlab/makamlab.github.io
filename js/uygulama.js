@@ -39,7 +39,8 @@ const BETA = (() => {
 })();
 const açık = k => SAYFALAR[k] && (BETA || !SAYFALAR[k].beta);
 
-const TASARIMLAR = { sade: "Sade", yazma: "Yazma eser", panel: "Panel" };
+const TASARIMLAR = { yazma: "Yazma eser", klasik: "Klasik", sade: "Sade", panel: "Panel" };
+const VARSAYILAN_TASARIM = "yazma";
 function tasarımKur() {
   const p = new URLSearchParams(location.search);
   if (p.has("tasarim")) {
@@ -48,23 +49,24 @@ function tasarımKur() {
     else { localStorage.setItem("makamlab.tasarimSecici", "1"); if (TASARIMLAR[t]) localStorage.setItem("makamlab.tasarim", t); }
   }
   const uygula = t => {
-    document.getElementById("tasarım-stil")?.remove();
-    if (TASARIMLAR[t]) {
-      document.head.append(el("link", { rel: "stylesheet", id: "tasarım-stil", href: `css/tasarim-${t}.css` }));
-      document.documentElement.dataset.tasarim = t;
-      localStorage.setItem("makamlab.tasarim", t);
-    } else {
-      delete document.documentElement.dataset.tasarim;
-      localStorage.removeItem("makamlab.tasarim");
+    if (!TASARIMLAR[t]) t = VARSAYILAN_TASARIM;
+    const eski = document.getElementById("tasarım-stil");
+    const yol = t === "klasik" ? null : `css/tasarim-${t}.css`;
+    if (eski?.getAttribute("href") !== yol) {
+      eski?.remove();
+      if (yol) document.head.append(el("link", { rel: "stylesheet", id: "tasarım-stil", href: yol }));
     }
-    seçici?.querySelectorAll("button").forEach(b => b.classList.toggle("seçili", b.dataset.t === (TASARIMLAR[t] ? t : "")));
+    document.documentElement.dataset.tasarim = t;
+    if (t === VARSAYILAN_TASARIM) localStorage.removeItem("makamlab.tasarim");
+    else localStorage.setItem("makamlab.tasarim", t);
+    seçici?.querySelectorAll("button").forEach(b => b.classList.toggle("seçili", b.dataset.t === t));
     if (naz) yönlen();
   };
   let seçici = null;
   if (localStorage.getItem("makamlab.tasarimSecici") === "1") {
     seçici = el("div", { sınıf: "tasarım-seçici", role: "group", "aria-label": "Tasarım" },
       el("span", {}, "Tasarım"),
-      [["", "Eski"], ...Object.entries(TASARIMLAR)].map(([t, a]) => el("button", { "data-t": t, onclick: () => uygula(t) }, a)),
+      Object.entries(TASARIMLAR).map(([t, a]) => el("button", { "data-t": t, onclick: () => uygula(t) }, a)),
       el("button", { sınıf: "kapat", title: "Seçiciyi gizle", "aria-label": "Seçiciyi gizle", onclick: () => { localStorage.removeItem("makamlab.tasarimSecici"); seçici.remove(); } }, "✕"));
     document.body.append(seçici);
   }

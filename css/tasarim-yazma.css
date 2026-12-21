@@ -379,3 +379,17 @@ thead th { font-variant: small-caps; text-transform: none; letter-spacing: .06em
   .y-kulak .şıklar { grid-template-columns: 1fr; }
   .y-kulak .sekmeler button + button::before { margin-right: .6rem; left: -.3rem; }
 }
+
+@media (min-width: 701px) and (max-width: 1240px) {
+  .baş { flex-wrap: nowrap; justify-content: space-between; gap: .8rem; padding-inline: 1rem; }
+  .ses-ayar { position: static; }
+  .düzey input { width: 64px; }
+  #gezinti a { padding: .3rem .55rem; font-size: .98rem; }
+}
+@media (min-width: 701px) and (max-width: 940px) {
+  .marka-alt { display: none; }
+  #gezinti a { padding: .3rem .42rem; }
+  .düzey input { width: 48px; }
+  #gezinti .uzun { display: none; }
+  #gezinti .kısa { display: inline; }
+}

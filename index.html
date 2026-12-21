@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-tasarim="yazma">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,6 +15,18 @@
 <meta property="og:description" content="Türk makam müziği için 53 komalık makam rehberi, ney sesli klavye, akort ve kulak eğitimi.">
 <meta property="og:image" content="https://makamlab.github.io/simge-512.png">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" id="tasarım-stil" href="css/tasarim-yazma.css">
+<script>
+(() => {
+  const p = new URLSearchParams(location.search).get("tasarim");
+  let t = p;
+  try { if (p === null) t = localStorage.getItem("makamlab.tasarim"); } catch { }
+  if (!["klasik", "sade", "panel"].includes(t)) return;
+  document.documentElement.dataset.tasarim = t;
+  const s = document.getElementById("tasarım-stil");
+  if (t === "klasik") s.remove(); else s.setAttribute("href", `css/tasarim-${t}.css`);
+})();
+</script>
 <script type="module" src="js/uygulama.js"></script>
 </head>
 <body>
