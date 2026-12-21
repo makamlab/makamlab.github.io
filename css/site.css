@@ -461,3 +461,10 @@ a.çeşni-bağ { color: var(--vurgu); text-decoration: underline dotted; text-un
 .makam-düğme:has(small.şifre) { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem; white-space: nowrap; }
 .makam-düğme small.şifre { color: inherit; opacity: .6; font-size: .72rem; letter-spacing: .04em; }
 .makam-baş b.şifre { letter-spacing: .12em; color: var(--vurgu); }
+.tasarım-seçici { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: .25rem; padding: .3rem .35rem .3rem .8rem; border-radius: 999px; background: #1b1b1b; color: #eee; box-shadow: 0 6px 24px rgba(0, 0, 0, .3); font: 13px/1.2 system-ui, sans-serif; }
+.tasarım-seçici span { margin-right: .3rem; opacity: .7; }
+.tasarım-seçici button { padding: .3rem .7rem; border: none; border-radius: 999px; background: transparent; color: inherit; font: inherit; }
+.tasarım-seçici button:hover:not(.seçili) { background: rgba(255, 255, 255, .12); }
+.tasarım-seçici button.seçili { background: #fff; color: #111; font-weight: 600; }
+.tasarım-seçici .kapat { opacity: .6; }
+@media (max-width: 700px) { .tasarım-seçici { bottom: calc(72px + env(safe-area-inset-bottom)); font-size: 12px; } .tasarım-seçici span { display: none; } }
