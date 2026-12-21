@@ -343,3 +343,39 @@ thead th { font-variant: small-caps; text-transform: none; letter-spacing: .06em
 .kullanım-satır.seçik { padding: .3rem .6rem; background: var(--vurgu-açık); border-left: 3px solid var(--vurgu); }
 .kullanım-satır > .perde-adı, .kullanım-satır > .rubrik { font-weight: 700; }
 .bağlantı.seçik { color: var(--vurgu); font-weight: 700; }
+
+/* ---- Kulak eğitimi ---- */
+.y-kulak { max-width: 1120px; margin: 0 auto; }
+.y-kulak h2::after { content: none; }
+.y-kulak .serlevha h2 { font-size: clamp(2.2rem, 4vw, 3rem); }
+.y-kulak .sekmeler { justify-content: center; border-bottom: none; gap: 1.2rem; margin-bottom: .6rem; }
+.y-kulak .sekmeler button { border-bottom: 1px solid transparent; padding: .1rem .3rem; font-size: 1.08rem; }
+.y-kulak .sekmeler button.seçili { border-bottom-color: var(--vurgu); }
+.y-kulak .sekmeler button + button::before { content: "❖"; color: var(--altın); font-size: .7rem; margin-right: 1.2rem; position: relative; left: -.6rem; }
+.y-kulak .araç-çubuğu { justify-content: center; font-variant: small-caps; letter-spacing: .06em; color: var(--altın); }
+.y-kulak .araç-çubuğu select { font-variant: normal; letter-spacing: 0; color: var(--yazı); background: transparent; border: none; border-bottom: 1px solid var(--çizgi-koyu); border-radius: 0; }
+.y-kulak .skor { display: none; }
+.y-kulak .düğmeler { justify-content: center; border-top: 1px solid var(--çizgi); border-bottom: 1px solid var(--çizgi); padding: .5rem 0; }
+.y-kulak .düğmeler button { border: none; background: none; font-variant: small-caps; letter-spacing: .08em; font-size: 1.05rem; }
+.y-kulak .düğmeler .birincil { color: var(--vurgu); font-weight: 700; }
+.y-kulak .şıklar { counter-reset: şık; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1.4rem; margin: 1.4rem 0; }
+.y-kulak .şık { counter-increment: şık; justify-content: flex-start; gap: .9rem; padding: .7rem 1rem; background: var(--kart); border: 1px solid var(--çizgi-koyu); border-radius: 0; font-size: 1.15rem; font-weight: 600; text-align: left; }
+.y-kulak .şık::before { content: counter(şık, upper-alpha); display: inline-grid; place-items: center; width: 2rem; height: 2rem; flex: none; border: 1px solid var(--altın); border-radius: 50%; color: var(--vurgu); font-size: .95rem; }
+.y-kulak .şık:nth-child(1)::before { content: "ا"; }
+.y-kulak .şık:nth-child(2)::before { content: "ب"; }
+.y-kulak .şık:nth-child(3)::before { content: "ج"; }
+.y-kulak .şık:nth-child(4)::before { content: "د"; }
+.y-kulak .şık:nth-child(5)::before { content: "ه"; }
+.y-kulak .şık.doğru { background: color-mix(in srgb, var(--yeden) 16%, var(--kart)); border-color: var(--yeden); color: var(--yazı); }
+.y-kulak .şık.doğru::before { background: var(--yeden); color: var(--kart); border-color: var(--yeden); }
+.y-kulak .şık.yanlış { background: none; text-decoration: line-through; text-decoration-color: var(--vurgu); opacity: .55; border-style: dashed; }
+.y-kulak .geri-bildirim { width: 8.5rem; height: 8.5rem; margin: .2rem auto 1rem; display: grid; place-items: center; padding: 0; border-radius: 50%; font-size: 1.05rem; font-variant: small-caps; letter-spacing: .02em; transform: rotate(-8deg); background: none; border: 3px double currentColor; box-shadow: inset 0 0 0 5px var(--zemin), inset 0 0 0 6px currentColor; }
+.y-kulak .geri-bildirim.tebrik { color: var(--vurgu); }
+.y-kulak .geri-bildirim.düşün { color: var(--soluk); border-style: dashed; box-shadow: none; }
+.y-kulak .durum { text-align: center; font-style: italic; color: var(--soluk); }
+.hâşiye-başlık { margin: 0 0 .5rem; font-variant: small-caps; letter-spacing: .12em; color: var(--vurgu); font-size: 1.1rem; }
+.hâşiye-başlık::after { content: " ❦"; color: var(--altın); font-size: .8rem; }
+@media (max-width: 700px) {
+  .y-kulak .şıklar { grid-template-columns: 1fr; }
+  .y-kulak .sekmeler button + button::before { margin-right: .6rem; left: -.3rem; }
+}

@@ -10,11 +10,12 @@ import * as yRehber from "./sayfa/yazma/rehber.js";
 import * as yKlavye from "./sayfa/yazma/klavye.js";
 import * as yTezgah from "./sayfa/yazma/tezgah.js";
 import * as yCesni from "./sayfa/yazma/cesni.js";
+import * as yKulak from "./sayfa/yazma/kulak.js";
 
 const SAYFALAR = {
   rehber: { ad: "Makam Rehberi", kısa: "Rehber", modül: rehber, yazma: yRehber },
   klavye: { ad: "Klavye", kısa: "Klavye", modül: klavye, yazma: yKlavye },
-  kulak: { ad: "Kulak Eğitimi", kısa: "Kulak", modül: kulak },
+  kulak: { ad: "Kulak Eğitimi", kısa: "Kulak", modül: kulak, yazma: yKulak },
   tezgah: { ad: "Tezgâh", kısa: "Tezgâh", modül: tezgah, yazma: yTezgah },
   cesni: { ad: "Çeşni", kısa: "Çeşni", modül: cesni, yazma: yCesni },
 };
