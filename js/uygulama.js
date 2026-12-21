@@ -6,9 +6,10 @@ import * as klavye from "./sayfa/klavye.js";
 import * as kulak from "./sayfa/kulak.js";
 import * as tezgah from "./sayfa/tezgah.js";
 import * as cesni from "./sayfa/cesni.js";
+import * as yRehber from "./sayfa/yazma/rehber.js";
 
 const SAYFALAR = {
-  rehber: { ad: "Makam Rehberi", kısa: "Rehber", modül: rehber },
+  rehber: { ad: "Makam Rehberi", kısa: "Rehber", modül: rehber, yazma: yRehber },
   klavye: { ad: "Klavye", kısa: "Klavye", modül: klavye },
   kulak: { ad: "Kulak Eğitimi", kısa: "Kulak", modül: kulak },
   tezgah: { ad: "Tezgâh", kısa: "Tezgâh", modül: tezgah },
@@ -53,6 +54,7 @@ function tasarımKur() {
       localStorage.removeItem("makamlab.tasarim");
     }
     seçici?.querySelectorAll("button").forEach(b => b.classList.toggle("seçili", b.dataset.t === (TASARIMLAR[t] ? t : "")));
+    if (naz) yönlen();
   };
   let seçici = null;
   if (localStorage.getItem("makamlab.tasarimSecici") === "1") {
@@ -64,9 +66,9 @@ function tasarımKur() {
   }
   uygula(localStorage.getItem("makamlab.tasarim"));
 }
+let naz = null, etkin = null;
 tasarımKur();
 
-let naz = null, etkin = null;
 const kap = document.getElementById("sayfa");
 const gezinti = document.getElementById("gezinti");
 
@@ -98,7 +100,9 @@ function yönlen() {
   kap.replaceChildren();
   const arg = kalan.length ? decodeURIComponent(kalan.join("/")) : "";
   try {
-    etkin = SAYFALAR[sayfa].modül.aç(kap, naz, arg) || null;
+    const s = SAYFALAR[sayfa];
+    const modül = (document.documentElement.dataset.tasarim === "yazma" && s.yazma) || s.modül;
+    etkin = modül.aç(kap, naz, arg) || null;
   } catch (e) {
     console.error(e);
     kap.append(el("p", { sınıf: "hata" }, "Bu sayfa açılırken bir hata oldu: " + e.message));

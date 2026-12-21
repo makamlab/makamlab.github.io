@@ -5,7 +5,7 @@ import {
 import { sıraÇal, sus, çalanıDinle } from "../ses.js";
 import { tasfiye, çeşniYazısı, bulunmaEki } from "../nazariyat.js";
 
-const OKUYUŞ = {
+export const OKUYUŞ = {
   Saba: "Sabah ezanı",
   Uşşak: "Öğle ezanı",
   Rast: "İkindi ezanı",
