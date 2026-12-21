@@ -20,22 +20,26 @@ export function tezhip() {
   return s;
 }
 
-export function perdeCetveli(naz, b) {
-  const noktalar = [];
-  if (b.yedenK != null) noktalar.push({ k: b.yedenK, ad: perdeAdı(naz, b.yedenP), r: "yeden" });
-  b.m.perdeler.forEach((p, i) => noktalar.push({ k: b.komalar[i], ad: perdeAdı(naz, p), r: rol(b, b.komalar[i]), harf: b.m.aralık[i] }));
+export function cetvelÇiz(noktalar, durakK) {
   const ilk = noktalar[0].k, son = noktalar[noktalar.length - 1].k, boy = Math.max(1, son - ilk);
   const yer = k => 3 + (k - ilk) / boy * 94;
   const sap = el("div", { sınıf: "cetvel", role: "list", "aria-label": "Perde cetveli" }, el("div", { sınıf: "sap" }));
   noktalar.forEach((n, i) => {
     sap.append(el("button", {
-      sınıf: "bağ " + n.r, style: `left:${yer(n.k)}%`, "data-koma": n.k, role: "listitem",
-      title: `${n.ad} · ${n.k - b.durakK} koma · çalmak için basın`, onclick: () => notaÇal(n.k),
-    }, el("span", { sınıf: "bağ-ad" }, n.ad), el("span", { sınıf: "bağ-iz" }), el("span", { sınıf: "bağ-koma" }, n.k - b.durakK)));
+      sınıf: "bağ " + (n.r || ""), style: `left:${yer(n.k)}%`, "data-koma": n.k, role: "listitem",
+      title: `${n.ad} · ${n.k - durakK} koma · çalmak için basın`, onclick: () => notaÇal(n.k),
+    }, el("span", { sınıf: "bağ-ad" }, n.ad), el("span", { sınıf: "bağ-iz" }), el("span", { sınıf: "bağ-koma" }, n.k - durakK)));
     const s = noktalar[i + 1];
-    if (s) sap.append(el("span", { sınıf: "aralık-im", style: `left:${(yer(n.k) + yer(s.k)) / 2}%` }, aralıkHarfi(i === 0 && n.r === "yeden" ? "" : b.m.aralık[i - (b.yedenK != null ? 1 : 0)]) || "", el("small", {}, s.k - n.k)));
+    if (s) sap.append(el("span", { sınıf: "aralık-im", style: `left:${(yer(n.k) + yer(s.k)) / 2}%` }, aralıkHarfi(n.harf || "") || "", el("small", {}, s.k - n.k)));
   });
   return el("div", { sınıf: "cetvel-kap" }, sap);
+}
+
+export function perdeCetveli(naz, b) {
+  const noktalar = [];
+  if (b.yedenK != null) noktalar.push({ k: b.yedenK, ad: perdeAdı(naz, b.yedenP), r: "yeden" });
+  b.m.perdeler.forEach((p, i) => noktalar.push({ k: b.komalar[i], ad: perdeAdı(naz, p), r: rol(b, b.komalar[i]), harf: b.m.aralık[i] }));
+  return cetvelÇiz(noktalar, b.durakK);
 }
 
 export function fihristKur(naz, { seçili, seç, kıyas = null }) {
