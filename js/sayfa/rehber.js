@@ -1,9 +1,9 @@
 import {
   el, makamBilgi, perdeAdı, komaAdı, seyirNotaları, seçiliMakam, makamSeç, kıyasOku, kıyasYaz,
-  aralıkHarfi, rol, makamSeçici, notaÇal, lejant, merdivenÇiz,
+  aralıkHarfi, rol, makamSeçici, notaÇal, lejant, merdivenÇiz, çeşniYerleri,
 } from "../ortak.js";
 import { sıraÇal, sus, çalanıDinle } from "../ses.js";
-import { tasfiye } from "../nazariyat.js";
+import { tasfiye, çeşniYazısı, bulunmaEki } from "../nazariyat.js";
 
 const OKUYUŞ = {
   Saba: "Sabah ezanı",
@@ -104,10 +104,21 @@ export function aç(kap, naz, arg) {
       OKUYUŞ[isim] ? el("p", { sınıf: "okuyuş" }, "🕌 ", OKUYUŞ[isim]) : null,
       ikiz.length ? el("p", { sınıf: "ikizler" }, "Perdece ikizi: ", ikiz.map(i => el("button", { sınıf: "rozet", onclick: () => seç(i) }, i))) : null);
 
+    const yerler = (() => { try { return çeşniYerleri(naz, naz.satır(isim)); } catch { return []; } })();
+    const çeşniBağları = alan => {
+      const l = yerler.filter(y => y.alan === alan);
+      if (!l.length) return null;
+      return l.flatMap((y, i) => {
+        const yer = komaAdı(naz, y.koma);
+        const metin = çeşniYazısı(y.isim) + (y.demir ? ` (${yer}${bulunmaEki(yer)})` : "");
+        const bağ = el("a", { sınıf: "çeşni-bağ", href: "#/cesni/" + encodeURIComponent(y.isim + ":" + yer), title: `${yer} üzerinde çeşni sayfasında aç` }, metin);
+        return i ? [" + ", bağ] : [bağ];
+      });
+    };
     const künye = el("dl", { sınıf: "künye" }, [
       ["Durak", m.durak, "durak"], ["Güçlü", m.güçlü, "güçlü"], ["Yeden", m.yeden, "yeden"],
       ["Tiz durak", m.tiz || perdeAdı(naz, m.perdeler[son]), ""], ["Seyir", m.seyir, ""],
-      ["Alt çeşni", alt, "geniş"], ["Üst çeşni", üst, "geniş"],
+      ["Alt çeşni", çeşniBağları("alt") ?? alt, "geniş"], ["Üst çeşni", çeşniBağları("üst") ?? üst, "geniş"],
     ].map(([a, d, r]) => el("div", { sınıf: "künye-öğe " + r }, el("dt", {}, a), el("dd", {}, d ?? "—"))));
 
     const düğmeler = el("div", { sınıf: "düğmeler" },

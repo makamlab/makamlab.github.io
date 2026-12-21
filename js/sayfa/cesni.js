@@ -1,4 +1,4 @@
-import { el, büyük, komaAdı, aralıkKutusu } from "../ortak.js";
+import { el, büyük, komaAdı, aralıkKutusu, çeşniYerleri } from "../ortak.js";
 import { sıraÇal, çalanıDinle } from "../ses.js";
 import { KOMA, tasfiye, perdeMidi } from "../nazariyat.js";
 
@@ -7,11 +7,6 @@ const çeşniAdı = isim => {
   const [ad, n] = String(isim).split(",");
   return büyük(ad) + (n ? " " + (UZUNLUK[n] ?? n + "'lü") : "");
 };
-const parçalar = h => String(h ?? "").split("+").map(p => p.trim()).filter(Boolean).map(p => {
-  const at = p.lastIndexOf("@");
-  return at >= 0 ? { isim: p.slice(0, at).trim(), demir: parseInt(p.slice(at + 1)) } : { isim: p, demir: 0 };
-});
-
 export function aç(kap, naz, arg) {
   const kur = (isim, şifre) => ({
     isim, şifre, kök: tasfiye(isim.split(",")[0]), ad: çeşniAdı(isim), adımlar: [...şifre].map(h => KOMA[h.toLowerCase()] ?? 0),
@@ -25,7 +20,6 @@ export function aç(kap, naz, arg) {
     const t = tasfiye(isim);
     return çeşniler.find(ç => tasfiye(ç.isim) === t) ?? çeşniler.find(ç => ç.kök === tasfiye(String(isim).split(",")[0]));
   };
-  const tamBul = isim => tümü.find(ç => tasfiye(ç.isim) === tasfiye(isim));
   const harfler = ç => [...ç.şifre].map(h => h.toUpperCase()).join(" ");
   const boy = ç => ç.adımlar.reduce((t, x) => t + x, 0);
   const kGüvenli = isim => { try { return naz.mutlakKoma(naz.isimdenPerdeye(isim)); } catch { return null; } };
@@ -72,26 +66,18 @@ export function aç(kap, naz, arg) {
   }
 
   function kullanımlar(ç) {
-    const makamlar = [], duraklar = new Map();
+    const öbek = new Map();
     for (const r of naz.dizi) {
-      const alt = parçalar(r.alt), üst = parçalar(r["üst"]);
-      const aynı = p => p && tasfiye(p.isim.split(",")[0]) === ç.kök;
-      const altVar = alt.some(aynı), üstVar = üst.some(aynı);
-      if (!altVar && !üstVar) continue;
-      makamlar.push(String(r.isim).trim());
-      const d = kGüvenli(r.durak);
-      if (d == null) continue;
-      if (aynı(alt[0])) duraklar.set(d, (duraklar.get(d) ?? 0) + 1);
-      const ilkÜst = üst[0], ilkAlt = alt[0] && tamBul(alt[0].isim);
-      if (üstVar && ilkÜst && !ilkÜst.demir && aynı(ilkÜst) && ilkAlt) {
-        const k = d + boy(ilkAlt);
-        duraklar.set(k, (duraklar.get(k) ?? 0) + 1);
+      const makam = String(r.isim).trim();
+      for (const y of çeşniYerleri(naz, r)) {
+        if (tasfiye(y.isim.split(",")[0]) !== ç.kök) continue;
+        if (!öbek.has(y.koma)) öbek.set(y.koma, new Map());
+        const m = öbek.get(y.koma);
+        m.set(makam, [...new Set([...(m.get(makam) ?? []), y.alan])]);
       }
     }
-    return {
-      makamlar: [...new Set(makamlar)].sort((a, b) => a.localeCompare(b, "tr")),
-      duraklar: [...duraklar.entries()].filter(([k]) => naz.komadanIsme.has(k)).sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(x => x[0]),
-    };
+    return [...öbek.entries()].sort((a, b) => b[1].size - a[1].size || a[0] - b[0])
+      .map(([koma, m]) => ({ koma, makamlar: [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], "tr")) }));
   }
 
   function çiz() {
@@ -100,7 +86,18 @@ export function aç(kap, naz, arg) {
     açıcı.replaceChildren(el("span", {}, el("small", {}, "Çeşni"), " ", el("b", {}, seçili.ad)), el("span", { sınıf: "ok", "aria-hidden": "true" }, "▾"));
     const komalar = seçili.adımlar.reduce((l, x) => [...l, l[l.length - 1] + x], [durakK]);
     const notalar = ks => ks.map((k, i) => ({ midi: perdeMidi(k), koma: k, süre: i === ks.length - 1 ? 1.1 : 0.6 }));
-    const { makamlar, duraklar } = kullanımlar(seçili);
+    const öbekler = kullanımlar(seçili);
+    const duraklar = öbekler.map(ö => ö.koma).filter(k => naz.komadanIsme.has(k));
+    const sıralı = [...öbekler.filter(ö => ö.koma === durakK), ...öbekler.filter(ö => ö.koma !== durakK)];
+    const ALAN = { alt: "alt çeşni", "üst": "üst çeşni" };
+    const öbekÇiz = ö => {
+      const ad = komaAdı(naz, ö.koma), seçik = ö.koma === durakK;
+      return el("div", { sınıf: "kullanım-öbek" + (seçik ? " seçik" : "") },
+        el("h4", {}, seçik ? el("span", {}, ad) : el("button", { sınıf: "metin-düğme", title: "Durak yap", onclick: () => { durakK = ö.koma; çiz(); } }, ad),
+          " üzerinde", seçik ? el("small", {}, " · seçili durak") : null),
+        el("p", { sınıf: "ikizler" }, ö.makamlar.map(([m, alanlar]) =>
+          el("a", { sınıf: "rozet", href: "#/rehber/" + encodeURIComponent(m), title: alanlar.map(a => ALAN[a]).join(", ") }, m))));
+    };
     const ikizler = çeşniler.filter(ç => ç !== seçili && ç.şifre.toLowerCase() === seçili.şifre.toLowerCase());
 
     const durakSeçici = el("select", { "aria-label": "Durak" },
@@ -132,8 +129,9 @@ export function aç(kap, naz, arg) {
         el("button", { onclick: () => sıraÇal(notalar([...komalar].reverse())) }, "▶ İn")),
       el("h3", { sınıf: "ara-başlık" }, "Perdeler"), el("div", { sınıf: "merdiven-kap" }, merdiven),
       ikizler.length ? el("p", { sınıf: "ikizler" }, "Aynı aralıklı: ", ikizler.map(ç => rozet(ç.ad, () => seç(ç)))) : null,
-      makamlar.length ? el("div", {}, el("h3", { sınıf: "ara-başlık" }, "Kullanıldığı makamlar"),
-        el("p", { sınıf: "ikizler" }, makamlar.map(m => el("a", { sınıf: "rozet", href: "#/rehber/" + encodeURIComponent(m) }, m)))) : null,
+      sıralı.length ? el("div", {}, el("h3", { sınıf: "ara-başlık" }, "Kullanıldığı makamlar"),
+        sıralı[0].koma === durakK ? null : el("p", { sınıf: "ipucu" }, `${komaAdı(naz, durakK)} üzerinde bu çeşniyi kullanan makam yok.`),
+        sıralı.map(öbekÇiz)) : null,
     ].filter(Boolean));
   }
 

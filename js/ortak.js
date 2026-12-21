@@ -1,4 +1,4 @@
-import { trBuyukBas, tasfiye, perdeMidi } from "./nazariyat.js";
+import { trBuyukBas, tasfiye, perdeMidi, KOMA } from "./nazariyat.js";
 import { sıraÇal } from "./ses.js";
 
 export const büyük = trBuyukBas;
@@ -171,6 +171,29 @@ export function merdivenÇiz(naz, b) {
     if (i < son) merdiven.append(aralıkKutusu(b.komalar[i + 1] - k, m.aralık[i]));
   });
   return merdiven;
+}
+
+export function çeşniYerleri(naz, r) {
+  let d;
+  try { d = naz.mutlakKoma(naz.isimdenPerdeye(r.durak)); } catch { return []; }
+  let l = [d];
+  const sonuç = [];
+  for (const [alan, hücre] of [["alt", r.alt], ["üst", r["üst"]]]) {
+    for (const parça of String(hücre ?? "").split("+").map(s => s.trim()).filter(Boolean)) {
+      const at = parça.lastIndexOf("@");
+      const isim = (at >= 0 ? parça.slice(0, at) : parça).trim();
+      const demir = at >= 0 ? parseInt(parça.slice(at + 1)) : 0;
+      let şifre;
+      try { şifre = String(naz.çeşniBul(isim)).trim(); } catch { continue; }
+      const baş = demir ? l[demir - 1] : l[l.length - 1];
+      if (baş == null) continue;
+      sonuç.push({ alan, isim, demir, koma: baş });
+      let k = baş;
+      for (const h of şifre) { k += KOMA[h.toLowerCase()] ?? 0; l.push(k); }
+      l = [...new Set(l)].sort((a, b) => a - b);
+    }
+  }
+  return sonuç;
 }
 
 export const TEZGAH_ADI = "Tezgâh makamı";
