@@ -386,7 +386,7 @@ export class Nazariyat {
 
 export async function nazariyatYükle(kök = ".") {
   const oku = async ad => {
-    const c = await fetch(`${kök}/${encodeURIComponent(ad)}`);
+    const c = await fetch(`${kök}/${encodeURIComponent(ad)}`, { cache: "no-cache" });
     if (!c.ok) throw new Error(ad + " okunamadı");
     return c.text();
   };

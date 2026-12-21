@@ -13,17 +13,13 @@ const parçalar = h => String(h ?? "").split("+").map(p => p.trim()).filter(Bool
 });
 
 export function aç(kap, naz, arg) {
-  const kur = (isim, şifre, türetilmiş = false) => ({
-    isim, şifre, türetilmiş, kök: tasfiye(isim.split(",")[0]), ad: çeşniAdı(isim), adımlar: [...şifre].map(h => KOMA[h.toLowerCase()] ?? 0),
+  const kur = (isim, şifre) => ({
+    isim, şifre, kök: tasfiye(isim.split(",")[0]), ad: çeşniAdı(isim), adımlar: [...şifre].map(h => KOMA[h.toLowerCase()] ?? 0),
   });
   const tümü = naz.çeşni.map(r => [String(r.isim).trim(), String(r["çeşni"]).trim()]).filter(([i, ş]) => i && ş).map(([i, ş]) => kur(i, ş));
   const çeşniler = [...new Set(tümü.map(ç => ç.kök))].map(kök => {
     const aynı = tümü.filter(ç => ç.kök === kök);
-    const beşli = aynı.find(ç => ç.adımlar.length === 4);
-    if (beşli) return beşli;
-    const dörtlü = aynı.find(ç => ç.adımlar.length === 3);
-    if (!dörtlü || kök === "saba") return dörtlü ?? aynı[0];
-    return kur(dörtlü.isim.split(",")[0] + ",5", dörtlü.şifre + "T", true);
+    return aynı.find(ç => ç.adımlar.length === 4) ?? aynı[0];
   }).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
   const bul = isim => {
     const t = tasfiye(isim);
@@ -125,8 +121,7 @@ export function aç(kap, naz, arg) {
     const rozet = (yazı, f, etkin = false) => el("button", { sınıf: "rozet" + (etkin ? " etkin" : ""), onclick: f }, yazı);
     içerik.replaceChildren(...[
       el("div", { sınıf: "makam-baş" }, el("h2", {}, seçili.ad),
-        el("p", { sınıf: "ipucu" }, el("b", { sınıf: "şifre" }, harfler(seçili)), ` · ${komalar.length} perde, ${boy(seçili)} koma`,
-          seçili.türetilmiş ? " · dörtlüsüne tanini eklenerek" : "")),
+        el("p", { sınıf: "ipucu" }, el("b", { sınıf: "şifre" }, harfler(seçili)), ` · ${komalar.length} perde, ${boy(seçili)} koma`)),
       el("div", { sınıf: "çeşni-durak" },
         el("label", {}, "Durak ", durakSeçici),
         duraklar.length ? el("p", { sınıf: "ikizler" }, "Makamlarda durduğu perdeler: ",

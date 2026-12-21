@@ -8,6 +8,7 @@ kürdi,5:BTTT
 rast,4:TKS
 rast,5:TKST
 uşşak,4:KST
+uşşak,5:KSTT
 hüseyni,5:KSTT
 hicaz,4:SAS
 hicaz,5:SAST
@@ -21,10 +22,12 @@ ferahnak,5:STKT
 acem,5:TTBT
 mahur,5:TTBT
 irak,4:STK
+irak,5:STKT
 ferahnüma,5:STKT
 bayati,4:KST
 bayati,5:KSTT
 zirgüle,4:SAS
 zirgüle,5:SAST
 nişabur,4:KST
+nişabur,5:KSTT
 mustear,5:TSKT
