@@ -118,8 +118,10 @@ export function aç(kap, naz, arg) {
     const künye = el("dl", { sınıf: "künye" }, [
       ["Durak", m.durak, "durak"], ["Güçlü", m.güçlü, "güçlü"], ["Yeden", m.yeden, "yeden"],
       ["Tiz durak", m.tiz || perdeAdı(naz, m.perdeler[son]), ""], ["Seyir", m.seyir, ""],
-      ["Alt çeşni", çeşniBağları("alt") ?? alt, "geniş"], ["Üst çeşni", çeşniBağları("üst") ?? üst, "geniş"],
-    ].map(([a, d, r]) => el("div", { sınıf: "künye-öğe " + r }, el("dt", {}, a), el("dd", {}, d ?? "—"))));
+    ].map(([a, d, r]) => el("div", { sınıf: "künye-öğe " + r }, el("dt", {}, a), el("dd", {}, d ?? "—"))),
+      el("div", { sınıf: "künye-öğe geniş künye-çeşni" },
+        el("dt", {}, "Alt çeşni"), el("dd", {}, çeşniBağları("alt") ?? alt),
+        el("dt", {}, "Üst çeşni"), el("dd", {}, çeşniBağları("üst") ?? üst)));
 
     const düğmeler = el("div", { sınıf: "düğmeler" },
       el("button", { sınıf: "birincil", onclick: () => sıraÇal(seyirNotaları(naz, b, "seyir")) }, "▶ Seyri çal"),
