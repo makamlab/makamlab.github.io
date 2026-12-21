@@ -18,8 +18,9 @@ export function aç(kap, naz, arg) {
   }).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
   const bul = isim => {
     const t = tasfiye(isim);
-    return çeşniler.find(ç => tasfiye(ç.isim) === t) ?? çeşniler.find(ç => ç.kök === tasfiye(String(isim).split(",")[0]));
+    return tümü.find(ç => tasfiye(ç.isim) === t) ?? çeşniler.find(ç => ç.kök === tasfiye(String(isim).split(",")[0]));
   };
+  const kardeşler = ç => tümü.filter(x => x.kök === ç.kök).sort((a, b) => a.adımlar.length - b.adımlar.length);
   const harfler = ç => [...ç.şifre].map(h => h.toUpperCase()).join(" ");
   const boy = ç => ç.adımlar.reduce((t, x) => t + x, 0);
   const kGüvenli = isim => { try { return naz.mutlakKoma(naz.isimdenPerdeye(isim)); } catch { return null; } };
@@ -52,7 +53,7 @@ export function aç(kap, naz, arg) {
   }
 
   function seç(ç) {
-    seçili = ç;
+    seçili = kardeşler(ç).find(x => x.adımlar.length === seçili.adımlar.length) ?? ç;
     çekmeceKapat();
     çiz();
   }
@@ -61,7 +62,7 @@ export function aç(kap, naz, arg) {
     const süz = tasfiye(ara.value);
     const görünür = çeşniler.filter(ç => !süz || tasfiye(ç.ad).includes(süz) || tasfiye(ç.isim).includes(süz));
     liste.replaceChildren(görünür.length ? el("ul", {}, görünür.map(ç => el("li", {}, el("button", {
-      sınıf: "makam-düğme" + (ç === seçili ? " etkin" : ""), "aria-pressed": ç === seçili ? "true" : "false", onclick: () => seç(ç),
+      sınıf: "makam-düğme" + (ç.kök === seçili.kök ? " etkin" : ""), "aria-pressed": ç.kök === seçili.kök ? "true" : "false", onclick: () => seç(ç),
     }, ç.ad, el("small", { sınıf: "şifre" }, harfler(ç)))))) : el("p", { sınıf: "ipucu" }, "Eşleşen çeşni yok."));
   }
 
@@ -98,7 +99,13 @@ export function aç(kap, naz, arg) {
         el("p", { sınıf: "ikizler" }, ö.makamlar.map(([m, alanlar]) =>
           el("a", { sınıf: "rozet", href: "#/rehber/" + encodeURIComponent(m), title: alanlar.map(a => ALAN[a]).join(", ") }, m))));
     };
-    const ikizler = çeşniler.filter(ç => ç !== seçili && ç.şifre.toLowerCase() === seçili.şifre.toLowerCase());
+    const ikizler = tümü.filter(ç => ç !== seçili && ç.şifre.toLowerCase() === seçili.şifre.toLowerCase());
+    const boylar = kardeşler(seçili);
+    const boySeçici = boylar.length > 1 ? el("div", { sınıf: "sekmeler boy-seçici", role: "tablist", "aria-label": "Dörtlü yahut beşli" },
+      boylar.map(ç => el("button", {
+        role: "tab", "aria-selected": ç === seçili ? "true" : "false", sınıf: ç === seçili ? "seçili" : "",
+        onclick: () => { seçili = ç; çiz(); },
+      }, { 4: "Dörtlü", 5: "Beşli" }[ç.adımlar.length + 1] ?? ç.ad))) : null;
 
     const durakSeçici = el("select", { "aria-label": "Durak" },
       perdeler.map(([k, a]) => el("option", { value: String(k) }, a)));
@@ -117,7 +124,7 @@ export function aç(kap, naz, arg) {
 
     const rozet = (yazı, f, etkin = false) => el("button", { sınıf: "rozet" + (etkin ? " etkin" : ""), onclick: f }, yazı);
     içerik.replaceChildren(...[
-      el("div", { sınıf: "makam-baş" }, el("h2", {}, seçili.ad),
+      el("div", { sınıf: "makam-baş" }, el("h2", {}, seçili.ad), boySeçici,
         el("p", { sınıf: "ipucu" }, el("b", { sınıf: "şifre" }, harfler(seçili)), ` · ${komalar.length} perde, ${boy(seçili)} koma`)),
       el("div", { sınıf: "çeşni-durak" },
         el("label", {}, "Durak ", durakSeçici),
