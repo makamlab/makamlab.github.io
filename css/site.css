@@ -448,11 +448,14 @@ body::before { content: ""; position: fixed; inset: -20vmax; z-index: -1; pointe
 .rozet.etkin { background: var(--vurgu); color: #fff; }
 a.rozet { display: inline-block; text-decoration: none; margin-bottom: .3rem; border: 1px solid var(--çizgi-koyu); background: var(--kart); color: var(--yazı); }
 a.rozet:hover { background: var(--vurgu-açık); }
-.kullanım-öbek { margin: .2rem 0 .6rem; }
-.kullanım-öbek h4 { margin: .4rem 0 .3rem; font-size: .95rem; }
+.kullanım-ızgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .5rem; align-items: start; }
+.kullanım-öbek { padding: .45rem .6rem .25rem; border: 1px solid var(--çizgi); border-radius: 8px; background: var(--kart); }
+.kullanım-öbek h4 { margin: 0 0 .3rem; font-size: .9rem; }
 .kullanım-öbek h4 .metin-düğme { padding: 0; font-weight: 600; }
 .kullanım-öbek h4 small { color: var(--soluk); font-weight: 400; }
-.kullanım-öbek.seçik { padding: .4rem .7rem; border-left: 3px solid var(--vurgu); background: var(--vurgu-açık); border-radius: 6px; }
+.kullanım-öbek .ikizler { margin: 0; }
+.kullanım-öbek .rozet { margin: 0 .25rem .3rem 0; }
+.kullanım-öbek.seçik { border-color: var(--vurgu); border-left-width: 3px; background: var(--vurgu-açık); }
 a.çeşni-bağ { color: var(--vurgu); text-decoration: underline dotted; text-underline-offset: 3px; }
 .makam-düğme:has(small.şifre) { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem; white-space: nowrap; }
 .makam-düğme small.şifre { color: inherit; opacity: .6; font-size: .72rem; letter-spacing: .04em; }

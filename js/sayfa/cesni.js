@@ -138,7 +138,7 @@ export function aç(kap, naz, arg) {
       ikizler.length ? el("p", { sınıf: "ikizler" }, "Aynı aralıklı: ", ikizler.map(ç => rozet(ç.ad, () => seç(ç)))) : null,
       sıralı.length ? el("div", {}, el("h3", { sınıf: "ara-başlık" }, "Kullanıldığı makamlar"),
         sıralı[0].koma === durakK ? null : el("p", { sınıf: "ipucu" }, `${komaAdı(naz, durakK)} üzerinde bu çeşniyi kullanan makam yok.`),
-        sıralı.map(öbekÇiz)) : null,
+        el("div", { sınıf: "kullanım-ızgara" }, sıralı.map(öbekÇiz))) : null,
     ].filter(Boolean));
   }
 
