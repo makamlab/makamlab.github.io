@@ -101,6 +101,7 @@ export function aç(kap, naz, arg) {
         el("button", { onclick: () => sıraÇal(notalar(komalar)) }, "▶ Çık"),
         el("button", { onclick: () => sıraÇal(notalar([...komalar].reverse())) }, "▶ İn")),
       el("h3", { sınıf: "ara-başlık" }, "Perdeler"), el("div", { sınıf: "merdiven-kap" }, merdiven),
+      hesap.adaşNotu(seçili) ? el("p", { sınıf: "ipucu" }, hesap.adaşNotu(seçili)) : null,
       ikizler.length ? el("p", { sınıf: "ikizler" }, "Aynı aralıklı: ", ikizler.map(ç => rozet(ç.ad, () => seç(ç)))) : null,
       sıralı.length ? el("div", {}, el("h3", { sınıf: "ara-başlık" }, "Kullanıldığı makamlar"),
         sıralı[0].koma === durakK ? null : el("p", { sınıf: "ipucu" }, `${komaAdı(naz, durakK)} üzerinde bu çeşniyi kullanan makam yok.`),

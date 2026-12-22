@@ -79,7 +79,7 @@ export function aç(kap, naz, arg) {
       el("span", { sınıf: "harfler" }, harfler(seçili)), " aralıklarıyla ", String(boy(seçili)), " koma tutar. ",
       el("label", { sınıf: "satır-içi" }, durakSeçici), " perdesine konunca ",
       ...perdeAdları.slice(1).flatMap((a, i) => [i ? (i === perdeAdları.length - 2 ? " ve " : ", ") : "", el("span", { sınıf: "perde-adı" }, a)]),
-      " perdelerini verir.");
+      " perdelerini verir.", hesap.adaşNotu(seçili) ? " " + hesap.adaşNotu(seçili) : "");
 
     const amel = el("div", { sınıf: "amel" },
       el("button", { sınıf: "birincil", onclick: () => sıraÇal(notalar([...komalar, ...komalar.slice(0, -1).reverse()])) }, "▸ Çık ve in"),

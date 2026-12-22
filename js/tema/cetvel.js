@@ -283,6 +283,7 @@ export const cesni = {
         el("div", { sınıf: "cv-ayrıntı" }, el("div", { sınıf: "düğmeler" },
           el("button", { sınıf: "birincil", onclick: çal([...ks, ...ks.slice(0, -1).reverse()]) }, "▶ Çık ve in"), el("button", { onclick: çal(ks) }, "Çık"), el("button", { onclick: çal([...ks].reverse()) }, "İn"), el("button", { onclick: sus, "aria-label": "Sus" }, "■"),
           el("span", { sınıf: "ipucu" }, `${ks.length} perde, ${h.boy(seçili)} koma`),
+          h.adaşNotu(seçili) ? el("span", { sınıf: "ipucu" }, h.adaşNotu(seçili)) : null,
           ikiz.length ? el("span", { sınıf: "ipucu" }, "Aynı aralıklı: ", ikiz.map(ç => el("button", { sınıf: "metin-düğme", onclick: () => { seçili = ç; çiz(); } }, ç.ad))) : null))));
       const süz = tasfiye(ara.value);
       liste.replaceChildren(...h.çeşniler.filter(ç => !süz || tasfiye(ç.ad).includes(süz)).map(ham => {

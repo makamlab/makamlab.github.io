@@ -266,7 +266,7 @@ export const cesni = {
       const çal = y => () => { yön = y; çiz(); r.çal(); };
       baş.replaceChildren(el("h2", {}, seçili.ad), ...(boylar.length > 1 ? [el("div", { sınıf: "t-ikili", role: "group", "aria-label": "Boy" }, boylar.map(ç => el("button", { sınıf: ç === seçili ? "seçili" : "", "aria-pressed": String(ç === seçili), onclick: () => { seçili = ç; çiz(); } }, { 4: "Dörtlü", 5: "Beşli" }[ç.adımlar.length + 1] ?? ç.ad)))] : []),
         el("label", {}, "Durak ", durakSeç), el("div", { sınıf: "düğmeler" }, el("button", { sınıf: "birincil", onclick: çal("çıkin") }, "▶ Çık ve in"), el("button", { onclick: çal("çık") }, "Çık"), el("button", { onclick: çal("in") }, "İn"), el("button", { onclick: sus, "aria-label": "Sus" }, "■")));
-      alt.replaceChildren(el("p", { sınıf: "ipucu" }, h.harfler(seçili), ` · ${ks.length} perde, ${h.boy(seçili)} koma`, ikiz.length ? [" · Aynı aralıklı: ", ikiz.map(ç => el("button", { sınıf: "metin-düğme", onclick: () => { seçili = ç; çiz(); } }, ç.ad))] : null));
+      alt.replaceChildren(el("p", { sınıf: "ipucu" }, h.harfler(seçili), ` · ${ks.length} perde, ${h.boy(seçili)} koma`, h.adaşNotu(seçili) ? " · " + h.adaşNotu(seçili) : null, ikiz.length ? [" · Aynı aralıklı: ", ikiz.map(ç => el("button", { sınıf: "metin-düğme", onclick: () => { seçili = ç; çiz(); } }, ç.ad))] : null));
       raf.replaceChildren(...h.çeşniler.map(ham => {
         const ç = h.kardeşler(ham).find(x => x.adımlar.length === seçili.adımlar.length) ?? ham;
         return el("button", { sınıf: "ms-blok" + (ç.kök === seçili.kök ? " seçili" : ""), "aria-pressed": String(ç.kök === seçili.kök), onclick: () => { seçili = ç; çiz(); } }, merdiven(ç), el("b", {}, ham.ad.replace(/ \S+$/, "")));

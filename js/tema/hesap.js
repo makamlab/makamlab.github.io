@@ -3,12 +3,14 @@ import { KOMA, tasfiye, perdeMidi } from "../nazariyat.js";
 
 const ÇEŞNİ_BOYU = { 3: "üçlüsü", 4: "dörtlüsü", 5: "beşlisi", 6: "altılısı" };
 
-const ESKİ_ÇEŞNİ = { mahur: "çargah,5", acem: "çargah,5" };
+const ADAŞ_ÇEŞNİ = { çargah: ["Mahur", "Acem"], uşşak: ["Nişabur", "Bayati"], hicaz: ["Zirgüle"], segah: ["Ferahnüma", "Irak"] };
+const ESKİ_ÇEŞNİ = new Map(Object.entries(ADAŞ_ÇEŞNİ).flatMap(([yeni, l]) => l.filter(a => a !== "Irak").map(a => [tasfiye(a), yeni])));
+const ADAŞ_NOTU = new Map(Object.entries(ADAŞ_ÇEŞNİ).map(([yeni, l]) => [tasfiye(yeni), l.length > 1 ? `${l.join(" ve ")} çeşnileri de aynı perdelerden oluşur.` : `${l[0]} çeşnisi de aynı perdelerden oluşur.`]));
 
 export const uzunluk = isim => Number(String(isim).split(",")[1]);
 export const çeşniAdı = isim => {
   const [ad, n] = String(isim).split(",");
-  return büyük(ad) + (n ? " " + (ÇEŞNİ_BOYU[n] ?? n + "'lü") : "");
+  return (ad === "irak" ? "Irak" : büyük(ad)) + (n ? " " + (ÇEŞNİ_BOYU[n] ?? n + "'lü") : "");
 };
 
 export function çeşniHesabı(naz) {
@@ -21,7 +23,8 @@ export function çeşniHesabı(naz) {
     return aynı.find(ç => ç.adımlar.length === 4) ?? aynı[0];
   }).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
   const bul = ad => {
-    const isim = ESKİ_ÇEŞNİ[tasfiye(String(ad).split(",")[0])] ?? ad, t = tasfiye(isim);
+    const [eski, n] = String(ad).split(","), yeni = ESKİ_ÇEŞNİ.get(tasfiye(eski));
+    const isim = yeni ? `${yeni},${n || 5}` : ad, t = tasfiye(isim);
     return tümü.find(ç => tasfiye(ç.isim) === t) ?? çeşniler.find(ç => ç.kök === tasfiye(String(isim).split(",")[0]));
   };
   const kardeşler = ç => tümü.filter(x => x.kök === ç.kök).sort((a, b) => a.adımlar.length - b.adımlar.length);
@@ -45,5 +48,6 @@ export function çeşniHesabı(naz) {
     return [...öbek.entries()].sort((a, b) => b[1].size - a[1].size || a[0] - b[0])
       .map(([koma, m]) => ({ koma, makamlar: [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], "tr")) }));
   }
-  return { tümü, çeşniler, bul, kardeşler, harfler, boy, komalar, notalar, ikizler, perdeler, kullanımlar };
+  const adaşNotu = ç => ADAŞ_NOTU.get(ç.kök) ?? null;
+  return { adaşNotu, tümü, çeşniler, bul, kardeşler, harfler, boy, komalar, notalar, ikizler, perdeler, kullanımlar };
 }

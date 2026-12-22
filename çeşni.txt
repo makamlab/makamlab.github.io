@@ -20,12 +20,4 @@ nikriz,5:TSAS
 pençgah,5:TTKS
 ferahnak,5:STKT
 irak,4:STK
-irak,5:STKT
-ferahnüma,5:STKT
-bayati,4:KST
-bayati,5:KSTT
-zirgüle,4:SAS
-zirgüle,5:SAST
-nişabur,4:KST
-nişabur,5:KSTT
 mustear,5:TSKT
