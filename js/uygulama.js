@@ -5,6 +5,7 @@ import * as rehber from "./sayfa/rehber.js";
 import * as klavye from "./sayfa/klavye.js";
 import * as tezgah from "./sayfa/tezgah.js";
 import * as cesni from "./sayfa/cesni.js";
+import * as deneme from "./sayfa/deneme.js";
 import * as yRehber from "./sayfa/yazma/rehber.js";
 import * as yKlavye from "./sayfa/yazma/klavye.js";
 import * as yTezgah from "./sayfa/yazma/tezgah.js";
@@ -15,6 +16,7 @@ const SAYFALAR = {
   klavye: { ad: "Klavye", kısa: "Klavye", modül: klavye, yazma: yKlavye },
   tezgah: { ad: "Tezgâh", kısa: "Tezgâh", modül: tezgah, yazma: yTezgah },
   cesni: { ad: "Çeşni", kısa: "Çeşni", modül: cesni, yazma: yCesni },
+  deneme: { ad: "Deneme Alanı", kısa: "Deneme", modül: deneme, beta: true },
 };
 
 const SİMGELER = {
@@ -23,6 +25,7 @@ const SİMGELER = {
   akort: '<path d="M4 18a8 8 0 0 1 16 0"/><path d="M12 18l4-7"/><circle cx="12" cy="18" r="1.3" fill="currentColor"/>',
   cesni: '<path d="M5 19l4-6 4 3 6-9"/><circle cx="5" cy="19" r="1.3" fill="currentColor"/><circle cx="9" cy="13" r="1.3" fill="currentColor"/><circle cx="13" cy="16" r="1.3" fill="currentColor"/><circle cx="19" cy="7" r="1.3" fill="currentColor"/>',
   kulak: '<path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5.5 1.6"/><path d="M10 9.5a2 2 0 0 1 4 0c0 1.2-1.2 1.6-1.6 2.6"/>',
+  deneme: '<path d="M3 19h18M6 19v-8M12 19V7M18 19v-5"/><circle cx="6" cy="9" r="2" fill="currentColor"/><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="18" cy="12" r="2" fill="currentColor"/>',
   tezgah: '<path d="M10 3h4M11 3v6l-5 9a2 2 0 0 0 1.8 3h8.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M8 15h8"/>',
 };
 
