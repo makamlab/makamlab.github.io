@@ -3,19 +3,16 @@ import { el } from "./ortak.js";
 import { sesDüzeyi, sesDüzeyiOku, sus } from "./ses.js";
 import * as rehber from "./sayfa/rehber.js";
 import * as klavye from "./sayfa/klavye.js";
-import * as kulak from "./sayfa/kulak.js";
 import * as tezgah from "./sayfa/tezgah.js";
 import * as cesni from "./sayfa/cesni.js";
 import * as yRehber from "./sayfa/yazma/rehber.js";
 import * as yKlavye from "./sayfa/yazma/klavye.js";
 import * as yTezgah from "./sayfa/yazma/tezgah.js";
 import * as yCesni from "./sayfa/yazma/cesni.js";
-import * as yKulak from "./sayfa/yazma/kulak.js";
 
 const SAYFALAR = {
   rehber: { ad: "Makam Rehberi", kısa: "Rehber", modül: rehber, yazma: yRehber },
   klavye: { ad: "Klavye", kısa: "Klavye", modül: klavye, yazma: yKlavye },
-  kulak: { ad: "Kulak Eğitimi", kısa: "Kulak", modül: kulak, yazma: yKulak },
   tezgah: { ad: "Tezgâh", kısa: "Tezgâh", modül: tezgah, yazma: yTezgah },
   cesni: { ad: "Çeşni", kısa: "Çeşni", modül: cesni, yazma: yCesni },
 };
@@ -39,7 +36,9 @@ const BETA = (() => {
 })();
 const açık = k => SAYFALAR[k] && (BETA || !SAYFALAR[k].beta);
 
-const TASARIMLAR = { yazma: "Yazma eser", klasik: "Klasik", sade: "Sade", panel: "Panel" };
+const TASARIMLAR = { yazma: "Yazma eser", klasik: "Klasik", sade: "Sade", panel: "Panel", cetvel: "Cetvel", mesk: "Meşk" };
+const TEMA_MODÜLÜ = { cetvel: () => import("./tema/cetvel.js"), mesk: () => import("./tema/mesk.js") };
+const temaSayfaları = {};
 const VARSAYILAN_TASARIM = "yazma";
 function tasarımKur() {
   const p = new URLSearchParams(location.search);
@@ -97,7 +96,16 @@ function gezintiKur() {
     el("button", { sınıf: "sus", onclick: sus, title: "Sus (Esc)", "aria-label": "Sus" }, "■"));
 }
 
-function yönlen() {
+async function temaYükle() {
+  const t = document.documentElement.dataset.tasarim;
+  if (TEMA_MODÜLÜ[t] && !temaSayfaları[t]) temaSayfaları[t] = await TEMA_MODÜLÜ[t]();
+}
+
+let sefer = 0;
+async function yönlen() {
+  const bu = ++sefer;
+  try { await temaYükle(); } catch (e) { console.error(e); }
+  if (bu !== sefer) return;
   const [ad, ...kalan] = location.hash.replace(/^#\/?/, "").split("/");
   const sayfa = açık(ad) ? ad : "rehber";
   try { etkin?.kapat?.(); } catch (e) { console.error(e); }
@@ -107,7 +115,8 @@ function yönlen() {
   const arg = kalan.length ? decodeURIComponent(kalan.join("/")) : "";
   try {
     const s = SAYFALAR[sayfa];
-    const modül = (document.documentElement.dataset.tasarim === "yazma" && s.yazma) || s.modül;
+    const t = document.documentElement.dataset.tasarim;
+    const modül = (t === "yazma" && s.yazma) || temaSayfaları[t]?.[sayfa] || s.modül;
     etkin = modül.aç(kap, naz, arg) || null;
   } catch (e) {
     console.error(e);

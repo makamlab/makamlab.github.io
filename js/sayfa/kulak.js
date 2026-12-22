@@ -62,7 +62,7 @@ function geriBildirim() {
 
 const KOLAY =["rast", "ussak", "hicaz", "huseyni", "kurdi", "saba", "segah", "nihavend", "huzzam", "bayati", "karcigar", "hicazkar", "muhayyer", "neva"];
 
-function makamBul(kap, naz) {
+function makamBul(kap, naz, olay) {
   const temsil = [...naz.makamAileleri().keys()];
   let seviye = localStorage.getItem("makamlab.seviye") || "kolay";
   const havuz = () => {
@@ -85,6 +85,7 @@ function makamBul(kap, naz) {
   function yeni() {
     const h = havuz();
     soru = farklıSeç(h, soru);
+    olay?.({ tür: "makam", hâl: "soru", soru });
     cevaplandı = false; denendi = false;
     bildirim.gizle();
     tekrar.disabled = false;
@@ -98,6 +99,7 @@ function makamBul(kap, naz) {
   function cevap(ş, düğme) {
     if (cevaplandı || düğme.disabled) return;
     const doğru = ş === soru;
+    olay?.({ tür: "makam", hâl: "cevap", soru, seçilen: ş, doğru });
     if (!denendi) skor.textContent = skorYazısı(skorArt("makam", doğru));
     denendi = true;
     if (!doğru) {
@@ -121,7 +123,7 @@ function makamBul(kap, naz) {
 
 const ARALIKLAR = [["b", 4], ["s", 5], ["k", 8], ["t", 9], ["a", 12]];
 
-function aralıkTanı(kap) {
+function aralıkTanı(kap, naz, olay) {
   let soru = null, cevaplandı = false, denendi = false;
   const skor = el("span", { sınıf: "skor" }, skorYazısı(skorOku("aralık")));
   const durum = el("p", { sınıf: "durum", "aria-live": "polite" }, "İki perde ardarda çalınacak; aralarındaki aralığı bulun.");
@@ -137,6 +139,7 @@ function aralıkTanı(kap) {
   function yeni() {
     const koma = farklıSeç(ARALIKLAR.map(([, k]) => k), soru?.koma);
     soru = { taban: Math.floor(Math.random() * 32), koma };
+    olay?.({ tür: "aralık", hâl: "soru", soru });
     cevaplandı = false; denendi = false;
     bildirim.gizle();
     tekrar.disabled = false;
@@ -149,6 +152,7 @@ function aralıkTanı(kap) {
   function cevap(k, düğme) {
     if (!soru || cevaplandı || düğme.disabled) return;
     const doğru = k === soru.koma;
+    olay?.({ tür: "aralık", hâl: "cevap", soru, seçilen: k, doğru });
     if (!denendi) skor.textContent = skorYazısı(skorArt("aralık", doğru));
     denendi = true;
     if (!doğru) {
@@ -167,7 +171,7 @@ function aralıkTanı(kap) {
   kap.append(el("div", { sınıf: "araç-çubuğu" }, skor), el("div", { sınıf: "düğmeler" }, ileri, tekrar), şıklar, bildirim.öğe, durum);
 }
 
-export function aç(kap, naz) {
+export function aç(kap, naz, arg, olay = null) {
   let sekme = sessionStorage.getItem("makamlab.kulak") || "makam";
   let kapatıcı = null;
   const çubuk = el("div", { sınıf: "sekmeler", role: "tablist" });
@@ -185,7 +189,8 @@ export function aç(kap, naz) {
       onclick: () => { sekme = k; sessionStorage.setItem("makamlab.kulak", k); çiz(); },
     }, ad)));
     içerik.replaceChildren();
-    kapatıcı = SEKMELER[sekme][1](içerik, naz) || null;
+    olay?.({ tür: sekme, hâl: "boş" });
+    kapatıcı = SEKMELER[sekme][1](içerik, naz, olay) || null;
   }
   çiz();
   return { kapat() { if (kapatıcı) kapatıcı(); } };

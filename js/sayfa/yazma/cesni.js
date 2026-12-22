@@ -1,32 +1,14 @@
-import { el, büyük, komaAdı, çeşniYerleri } from "../../ortak.js";
+import { el, komaAdı } from "../../ortak.js";
 import { sıraÇal, sus, çalanıDinle } from "../../ses.js";
-import { KOMA, tasfiye, perdeMidi, bulunmaEki } from "../../nazariyat.js";
+import { tasfiye, bulunmaEki } from "../../nazariyat.js";
+import { çeşniHesabı } from "../../tema/hesap.js";
 import { cetvelÇiz, tezhip } from "./rehber.js";
 
-const UZUNLUK = { 3: "üçlüsü", 4: "dörtlüsü", 5: "beşlisi", 6: "altılısı" };
-const çeşniAdı = isim => {
-  const [ad, n] = String(isim).split(",");
-  return büyük(ad) + (n ? " " + (UZUNLUK[n] ?? n + "'lü") : "");
-};
-
 export function aç(kap, naz, arg) {
-  const kur = (isim, şifre) => ({
-    isim, şifre, kök: tasfiye(isim.split(",")[0]), ad: çeşniAdı(isim), adımlar: [...şifre].map(h => KOMA[h.toLowerCase()] ?? 0),
-  });
-  const tümü = naz.çeşni.map(r => [String(r.isim).trim(), String(r["çeşni"]).trim()]).filter(([i, ş]) => i && ş).map(([i, ş]) => kur(i, ş));
-  const çeşniler = [...new Set(tümü.map(ç => ç.kök))].map(kök => {
-    const aynı = tümü.filter(ç => ç.kök === kök);
-    return aynı.find(ç => ç.adımlar.length === 4) ?? aynı[0];
-  }).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
-  const bul = isim => {
-    const t = tasfiye(isim);
-    return tümü.find(ç => tasfiye(ç.isim) === t) ?? çeşniler.find(ç => ç.kök === tasfiye(String(isim).split(",")[0]));
-  };
-  const kardeşler = ç => tümü.filter(x => x.kök === ç.kök).sort((a, b) => a.adımlar.length - b.adımlar.length);
-  const harfler = ç => [...ç.şifre].map(h => h.toUpperCase()).join(" ");
-  const boy = ç => ç.adımlar.reduce((t, x) => t + x, 0);
+  const hesap = çeşniHesabı(naz);
+  const { çeşniler, bul, kardeşler, harfler, boy, notalar, kullanımlar, perdeler } = hesap;
   const kGüvenli = isim => { try { return naz.mutlakKoma(naz.isimdenPerdeye(isim)); } catch { return null; } };
-  const perdeler = [...naz.komadanIsme.entries()].sort((a, b) => a[0] - b[0]).map(([k, a]) => [k, String(a).trim()]);
+
 
   const [aİsim, aDurak] = String(arg || "").split(":");
   let seçili = bul(aİsim || localStorage.getItem("makamlab.cesni") || "") ?? bul("rast,4") ?? çeşniler[0];
@@ -68,29 +50,14 @@ export function aç(kap, naz, arg) {
     }, ç.ad, el("small", { sınıf: "fihrist-şifre" }, harfler(ç)))))) : el("p", { sınıf: "ipucu" }, "Eşleşen çeşni yok."));
   }
 
-  function kullanımlar(ç) {
-    const öbek = new Map();
-    for (const r of naz.dizi) {
-      const makam = String(r.isim).trim();
-      for (const y of çeşniYerleri(naz, r)) {
-        if (tasfiye(y.isim.split(",")[0]) !== ç.kök) continue;
-        if (!öbek.has(y.koma)) öbek.set(y.koma, new Set());
-        öbek.get(y.koma).add(makam);
-      }
-    }
-    return [...öbek.entries()].sort((a, b) => b[1].size - a[1].size || a[0] - b[0])
-      .map(([koma, m]) => ({ koma, makamlar: [...m].sort((a, b) => a.localeCompare(b, "tr")) }));
-  }
-
   function çiz() {
     kaydet();
     listeÇiz();
     açıcı.replaceChildren(el("span", {}, el("small", {}, "Çeşni"), " ", el("b", {}, seçili.ad)), el("span", { sınıf: "ok", "aria-hidden": "true" }, "▾"));
-    const komalar = seçili.adımlar.reduce((l, x) => [...l, l[l.length - 1] + x], [durakK]);
-    const notalar = ks => ks.map((k, i) => ({ midi: perdeMidi(k), koma: k, süre: i === ks.length - 1 ? 1.1 : 0.6 }));
-    const öbekler = kullanımlar(seçili);
+    const komalar = hesap.komalar(seçili, durakK);
+    const öbekler = kullanımlar(seçili).map(ö => ({ ...ö, makamlar: ö.makamlar.map(([m]) => m) }));
     const sıralı = [...öbekler.filter(ö => ö.koma === durakK), ...öbekler.filter(ö => ö.koma !== durakK)];
-    const ikizler = tümü.filter(ç => ç !== seçili && ç.şifre.toLowerCase() === seçili.şifre.toLowerCase());
+    const ikizler = hesap.ikizler(seçili);
     const boylar = kardeşler(seçili);
     const durakAdı = komaAdı(naz, durakK);
 

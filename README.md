@@ -10,9 +10,10 @@ dinleyerek tahlil eden bir atölye. Tarayıcıda çalışır:
   üst çeşniler; seyri ney sesiyle çalar, makamları yan yana karşılaştırır
 - **Klavye** — Türkçe Q üzerinde izomorfik ızgara; ara perdeler, oktav
   kaydırma, dokunmatik ekran desteği
-- **Akort** — mikrofondan perde bulur, en yakın makam perdesinden sapmayı
-  sent cinsinden gösterir
-- **Kulak eğitimi** — makam bulma, aralık tanıma ve mikrofonla solfej
+- **Tezgâh** — durak, orta, tiz ve iki çeşniden makam kurar, mevcut
+  makamlarla kıyaslar
+- **Çeşni** — dörtlü ve beşlileri istenen perdede çalar, kullanıldığı
+  makamları gösterir
 - **53-TET nazariyat motoru** — perde, çeşni ve makam dizileri; her perde
   `mutlak_koma` üzerinden tek hesapla seslendirilir. Diziler TDV İslâm
   Ansiklopedisi'yle teyitlidir; gövde aileleri için bkz.

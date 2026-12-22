@@ -1,7 +1,7 @@
 {
   "name": "MakamLab",
   "short_name": "MakamLab",
-  "description": "Türk makam müziği için 53 komalık makam rehberi, ney sesli klavye, akort ve kulak eğitimi.",
+  "description": "Türk makam müziği için 53 komalık makam rehberi, ney sesli klavye, çeşniler ve makam tezgâhı.",
   "lang": "tr",
   "start_url": "./",
   "display": "standalone",
