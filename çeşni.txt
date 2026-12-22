@@ -19,8 +19,6 @@ hüzzam,5:STSA
 nikriz,5:TSAS
 pençgah,5:TTKS
 ferahnak,5:STKT
-acem,5:TTBT
-mahur,5:TTBT
 irak,4:STK
 irak,5:STKT
 ferahnüma,5:STKT

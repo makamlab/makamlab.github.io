@@ -3,6 +3,8 @@ import { KOMA, tasfiye, perdeMidi } from "../nazariyat.js";
 
 const ÇEŞNİ_BOYU = { 3: "üçlüsü", 4: "dörtlüsü", 5: "beşlisi", 6: "altılısı" };
 
+const ESKİ_ÇEŞNİ = { mahur: "çargah,5", acem: "çargah,5" };
+
 export const uzunluk = isim => Number(String(isim).split(",")[1]);
 export const çeşniAdı = isim => {
   const [ad, n] = String(isim).split(",");
@@ -18,8 +20,8 @@ export function çeşniHesabı(naz) {
     const aynı = tümü.filter(ç => ç.kök === kök);
     return aynı.find(ç => ç.adımlar.length === 4) ?? aynı[0];
   }).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
-  const bul = isim => {
-    const t = tasfiye(isim);
+  const bul = ad => {
+    const isim = ESKİ_ÇEŞNİ[tasfiye(String(ad).split(",")[0])] ?? ad, t = tasfiye(isim);
     return tümü.find(ç => tasfiye(ç.isim) === t) ?? çeşniler.find(ç => ç.kök === tasfiye(String(isim).split(",")[0]));
   };
   const kardeşler = ç => tümü.filter(x => x.kök === ç.kök).sort((a, b) => a.adımlar.length - b.adımlar.length);

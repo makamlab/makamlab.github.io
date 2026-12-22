@@ -67,7 +67,7 @@ export function aç(kap, naz, arg) {
 
   const kök = el("div", { sınıf: "dn" });
   const hazır = biçimYükle();
-  if (hazır) { kök.style.visibility = "hidden"; hazır.then(() => { kök.style.visibility = ""; }); }
+  if (hazır) { kök.style.visibility = "hidden"; hazır.then(() => { kök.style.visibility = ""; şeritYokla(); }); }
   kap.append(kök);
 
   const rozet = el("span", { sınıf: "dn-rozet" }), ad = el("h2"), izahat = el("p", { sınıf: "dn-hüküm-söz" }), çareler = el("div", { sınıf: "dn-çareler" });
@@ -137,11 +137,20 @@ export function aç(kap, naz, arg) {
       s.value = p?.ç?.isim ?? "";
     }
   }
+  const şeritAd = el("b"), şeritRozet = el("span", { sınıf: "dn-rozet" });
+  const şerit = el("div", { sınıf: "dn-künye", "aria-hidden": "true" }, el("div", {}, şeritAd, şeritRozet));
+  const üstBaş = document.querySelector(".baş");
+  function şeritYokla() {
+    const alt = üstBaş ? Math.max(0, üstBaş.getBoundingClientRect().bottom) : 0;
+    şerit.style.top = alt + "px";
+    şerit.classList.toggle("açık", DAR.matches && ad.getBoundingClientRect().bottom < alt + 4);
+  }
   const seyirler = el("div", { sınıf: "dn-seyirler", role: "group", "aria-label": "Seyir" });
   const izah = el("aside", { sınıf: "dn-izah", "aria-live": "polite" });
   const tuşlar = el("div", { sınıf: "dn-tuşlar", role: "group", "aria-label": "Klavye" });
 
   kök.append(
+    şerit,
     el("header", { sınıf: "dn-baş" },
       el("div", { sınıf: "dn-hüküm", "aria-live": "polite" }, el("div", { sınıf: "dn-ad" }, ad, rozet, kayıtAd), izahat, çareler),
       el("div", { sınıf: "dn-araç" }, el("label", {}, el("span", {}, "Başlangıç"), seçici), el("div", { sınıf: "dn-düğmeler" }, geriD, ileriD, başaD, kayıtD, bağD, çalD))),
@@ -349,6 +358,8 @@ export function aç(kap, naz, arg) {
     }
     ad.textContent = yazı;
     rozet.textContent = durum[1];
+    şeritAd.textContent = yazı;
+    şeritRozet.textContent = durum[1];
     kök.dataset.durum = durum[0];
     izahat.replaceChildren(...[söz].flat(Infinity).filter(x => x != null));
     çareler.replaceChildren(...çare);
@@ -520,6 +531,7 @@ export function aç(kap, naz, arg) {
     geriD.disabled = !geçmiş.length;
     ileriD.disabled = !ileri.length;
     başaD.disabled = H.eşit(h, H.baştan(h.kök));
+    şeritYokla();
     if (!tutulan) history.replaceState(null, "", "#/tezgah/" + encodeURIComponent(H.yaz(h)));
   }
 
@@ -543,6 +555,7 @@ export function aç(kap, naz, arg) {
   document.addEventListener("keyup", yukarı);
   window.addEventListener("blur", hepsiniBırak);
   DAR.addEventListener("change", daralınca);
+  window.addEventListener("scroll", şeritYokla, { passive: true });
   const dinlemeBitir = çalanıDinle(n => {
     kök.querySelectorAll(".çalıyor").forEach(x => x.classList.remove("çalıyor"));
     if (n?.koma != null) kök.querySelectorAll(`[data-koma="${n.koma}"]`).forEach(x => x.classList.add("çalıyor"));
@@ -560,6 +573,7 @@ export function aç(kap, naz, arg) {
       document.removeEventListener("keyup", yukarı);
       window.removeEventListener("blur", hepsiniBırak);
       DAR.removeEventListener("change", daralınca);
+      window.removeEventListener("scroll", şeritYokla);
     },
   };
 }

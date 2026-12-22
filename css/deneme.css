@@ -7,6 +7,7 @@
 
 .dn-baş { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem 1.6rem; align-items: start; }
 .dn-hüküm { min-height: 6.4rem; }
+.dn-künye { display: none; }
 .dn-ad { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .8rem; }
 .dn-ad h2 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.1; color: var(--yazı); }
 .dn-rozet { font-size: .82rem; padding: .1rem .6rem; border: 1px solid currentColor; border-radius: 99px; color: var(--soluk); white-space: nowrap; }
@@ -144,6 +145,11 @@
 @media (max-width: 700px) {
   .dn { gap: .6rem; }
   .dn-baş { grid-template-columns: 1fr; }
+  .dn-künye { display: block; position: sticky; z-index: 9; height: 0; margin-bottom: -.6rem; visibility: hidden; opacity: 0; transition: opacity .15s, visibility .15s; pointer-events: none; }
+  .dn-künye.açık { visibility: visible; opacity: 1; }
+  .dn-künye > div { display: flex; align-items: center; justify-content: space-between; gap: .6rem; height: 38px; margin: 0 -.4rem; padding: 0 .7rem; background: var(--zemin); border-bottom: 1px solid var(--çizgi-koyu); box-shadow: 0 4px 10px rgb(0 0 0 / .18); }
+  .dn-künye b { font-size: 1.2rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dn[data-durum="adsız"] .dn-künye b { color: var(--soluk); font-style: italic; }
   .dn-araç { order: -1; grid-template-columns: 1fr; justify-items: stretch; }
   .dn-araç label span { display: none; }
   .dn-araç { display: flex; gap: .35rem; }
