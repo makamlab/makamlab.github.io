@@ -33,7 +33,7 @@ export function aç(kap, naz, arg) {
 
   const şimdi = el("div", { sınıf: "şimdi", "aria-live": "polite" }, el("span", { sınıf: "şimdi-ipucu" }, "Bir tuşa basın"));
   const oktavYazı = el("span", { sınıf: "oktav-yazı" });
-  const rehberBağı = el("a", { sınıf: "düğme" }, "Rehberde aç");
+  const rehberBağı = el("a", { sınıf: "düğme" }, "Makamı incele");
   const seçici = makamSeçici(naz, seçiliMakam(), v => {
     makamSeç(v);
     history.replaceState(null, "", "#/klavye/" + encodeURIComponent(v === TEZGAH_ADI && tezgâh ? "tezgâh:" + tezgâh : v));
@@ -80,8 +80,8 @@ export function aç(kap, naz, arg) {
     b = makamBilgi(naz, seçiliMakam());
     baz = b.ana.filter(p => naz.mutlakKoma(p) < b.durakK + b.cevrim);
     const tezgâhta = b.isim === TEZGAH_ADI;
-    rehberBağı.href = tezgâhta ? "#/tezgah/" + encodeURIComponent(tezgâh) : "#/rehber/" + encodeURIComponent(b.isim);
-    rehberBağı.textContent = tezgâhta ? "Tezgâh'a dön" : "Rehberde aç";
+    rehberBağı.href = tezgâhta ? "#/tezgah" : "#/rehber/" + encodeURIComponent(b.isim);
+    rehberBağı.textContent = tezgâhta ? "Tezgâh'a dön" : "Makamı incele";
     düzen = new Map();
     ızgara.replaceChildren();
     const kay = oktav * b.cevrim;

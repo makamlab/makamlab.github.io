@@ -1,11 +1,11 @@
 import {
-  el, makamBilgi, komaAdı, rol, notaÇal, seyirNotaları, seçiliMakam, makamSeç, kıyasOku, kıyasYaz, TEZGAH_ADI, tezgâhSatırı, tezgâhKodu,
+  el, makamBilgi, komaAdı, rol, notaÇal, seyirNotaları, seçiliMakam, makamSeç, kıyasOku, kıyasYaz,
 } from "../ortak.js";
 import { sıraÇal, sus, çalanıDinle } from "../ses.js";
 import { perdeMidi, tasfiye } from "../nazariyat.js";
-import { çeşniHesabı, tezgâhHesabı, çeşniAdı } from "./hesap.js";
+import { çeşniHesabı, çeşniAdı } from "./hesap.js";
 import {
-  svg, çalanıBoya, makamKur, adresYaz, makamSüzgeci, aileBaşı, çeşniParçaları, künyeÇiz, kutuÇiz, güçlüSeçici, eşleşmeYazısı,
+  svg, çalanıBoya, makamKur, adresYaz, makamSüzgeci, aileBaşı, çeşniParçaları, künyeÇiz,
   klavyeSar, kulakSar, sürükle, enYakını, makamBağı,
 } from "./parca.js";
 
@@ -227,51 +227,6 @@ export const kulak = {
     });
     kap.append(el("div", { sınıf: "ms ms-kulak" }, sar.sekmeler, sahne, sar.içerik));
     return { kapat() { r.kapat(); sar.kapat(); } };
-  },
-};
-
-export const tezgah = {
-  aç(kap, naz, arg) {
-    const hesap = tezgâhHesabı(naz, arg), r = rulo(naz, { yafta: "Tezgâh" });
-    const sol = el("div", { sınıf: "ms-kutular" }), netice = el("div", { sınıf: "ms-netice", "aria-live": "polite" }), komşular = el("div", { sınıf: "ms-ızgara" });
-    kap.append(el("div", { sınıf: "ms ms-tezgâh" }, el("div", { sınıf: "ms-iki" }, el("div", { sınıf: "ms-yan" }, el("p", { sınıf: "ipucu" }, "Üçünü seçin, kalanı kendiliğinden gelir. Durak, orta ve tizi çizgide yukarı aşağı kaydırabilirsiniz."), sol, netice), r.öğe), komşular));
-    let kip = "seyir";
-    function çiz() {
-      const s = hesap.çözümle(), tam = hesap.bütün(s);
-      sol.replaceChildren(...["T", "Ü", "O", "A", "D"].map(k => kutuÇiz(hesap, k, s, çiz)), güçlüSeçici(hesap, çiz));
-      let b = null, naz_ = naz, kod = null;
-      if (tam.durak && tam.alt && tam.üst) {
-        kod = tezgâhKodu(tam); const satır = tezgâhSatırı(naz, kod);
-        if (satır) { naz_ = naz.özel(satır); b = makamBilgi(naz_, TEZGAH_ADI); localStorage.setItem("makamlab.tezgah", kod); adresYaz("tezgah", kod); }
-      }
-      const uç = [s.D, s.O, s.T].filter(k => k != null), taban = s.D ?? (s.T != null ? s.T - 53 : (s.O ?? 22) - 26);
-      const bantlar = [];
-      if (s.D != null && s.O != null && s.A) bantlar.push(bant({ baş: s.D, son: s.O }, "alt", çeşniAdı(s.A)));
-      if (s.O != null && s.T != null && s.Ü) bantlar.push(bant({ baş: s.O, son: b ? Math.max(...b.komalar) : s.T }, "üst", çeşniAdı(s.Ü)));
-      const aralık = [taban - 14, taban + 67];
-      const düzÇizgi = b ? diziÇizgileri(naz_, b).filter(x => x.r !== "yeden") : uç.map(k => ({ k, ad: komaAdı(naz, k), r: "" }));
-      r.kur({ aralık, çizgiler: düzÇizgi, bantlar, yollar: b ? [{ notalar: seyirNotaları(naz_, b, kip) }] : [] });
-      for (const [k, ad, sınıf] of [["D", "Durak", "durak"], ["O", "Orta", "güçlü"], ["T", "Tiz", "durak"]]) {
-        const v = s[k]; if (v == null) continue;
-        const l = hesap.seçenekler(k);
-        const t = el("button", { sınıf: `ms-tutamak ${sınıf}` + (hesap.kilitli(k) ? " kilitli" : ""), style: `--k:${v}`, role: "slider", "aria-orientation": "vertical", "aria-label": ad, "aria-valuenow": v, "aria-valuetext": hesap.ad(v) }, ad);
-        t.addEventListener("keydown", e => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const y = l[l.indexOf(v) + d]; if (y != null) { hesap.seç(k, y); çiz(); [...r.saha.querySelectorAll(".ms-tutamak")].find(x => x.getAttribute("aria-label") === ad)?.focus(); } });
-        sürükle(t, (e, bitti) => {
-          const q = r.saha.getBoundingClientRect(), y = enYakını(aralık[0] + (q.bottom - e.clientY) / q.height * (aralık[1] - aralık[0]), l);
-          t.style.setProperty("--k", y); t.textContent = hesap.ad(y);
-          if (bitti) { t.textContent = ad; if (y !== v) { hesap.seç(k, y); çiz(); notaÇal(y, .5); } }
-        });
-        r.saha.append(t);
-      }
-      netice.replaceChildren(); komşular.replaceChildren();
-      if (!b) { netice.append(el("p", { sınıf: "ipucu" }, "Boş kutuları seçin; çizgi belirecek.")); return; }
-      const e = eşleşmeYazısı(naz, b), çal = k => () => { kip = k; çiz(); r.çal(); }, toplam = Math.max(...b.komalar) - b.durakK;
-      netice.append(e.öğe, el("div", { sınıf: "düğmeler" }, el("button", { sınıf: "birincil", onclick: çal("seyir") }, "▶ Seyri çal"), el("button", { onclick: çal("çık") }, "Çıkış"), el("button", { onclick: çal("in") }, "İniş"), el("button", { onclick: sus, "aria-label": "Sus" }, "■"), el("a", { sınıf: "düğme", href: "#/klavye/" + encodeURIComponent("tezgâh:" + kod) }, "Klavyede çal")),
-        toplam !== 53 ? el("p", { sınıf: "ipucu" }, `Dizi ${toplam} koma tutuyor; tam sekizli 53 komadır.`) : "");
-      komşular.append(el("h3", {}, "Yakın makamlar"), ...e.komşu.map(o => el("div", { sınıf: "ms-kart" }, el("a", { sınıf: "ms-kart-gövde", href: "#/rehber/" + encodeURIComponent(o.isim) }, küçükResim(naz, o), el("b", {}, o.isim)))));
-    }
-    çiz();
-    return { kapat: r.kapat };
   },
 };
 

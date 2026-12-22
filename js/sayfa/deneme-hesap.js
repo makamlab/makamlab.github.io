@@ -111,7 +111,7 @@ export function denemeHesabı(naz) {
     const r = [...h.r], bas = alan === "alt" ? 0 : N - ç.adet;
     yerleştir(h.d + r[bas], ç).forEach((k, j) => { r[bas + 1 + j] = k - h.d; });
     for (let i = bas + ç.adet; i < N; i++) if (r[i] - r[i - 1] < EN_DAR) r[i] = r[i - 1] + EN_DAR;
-    return { ...h, r };
+    return { ...h, r, tercih: { alan, ç } };
   }
 
   function durakTaşı(h, d) {
@@ -122,16 +122,13 @@ export function denemeHesabı(naz) {
     return { ...h, d, r };
   }
 
-  function oku(h, bas, adet) {
-    for (const ç of çeşniler) {
-      if (ç.adet !== adet) continue;
-      if (yerleştir(h.d + h.r[bas], ç).every((k, j) => k - h.d === h.r[bas + 1 + j])) return ç;
-    }
-    return null;
-  }
+  const oturur = (h, bas, ç) => yerleştir(h.d + h.r[bas], ç).every((k, j) => k - h.d === h.r[bas + 1 + j]);
+  const oku = (h, bas, adet) => çeşniler.find(ç => ç.adet === adet && oturur(h, bas, ç)) ?? null;
 
   function parçalar(h, t = tanı(h)) {
-    const m = t.tam[0] ?? t.aynı[0];
+    const sec = h.tercih, secBas = sec?.alan === "üst" ? N - sec.ç.adet : 0;
+    const geçerli = sec && oturur(h, secBas, sec.ç) ? sec : null;
+    const m = t.tam[0] ?? (geçerli ? null : t.aynı[0]);
     if (m) {
       const l = [];
       for (const y of çeşniYerleri(naz, naz.satır(m.isim))) {
@@ -149,6 +146,11 @@ export function denemeHesabı(naz) {
     });
     const kökBoy = uzunluk(String(naz.satır(h.kök).alt).split("+")[0]);
     const s = seçenek.sort((x, y) => y.puan - x.puan || (y.a === kökBoy) - (x.a === kökBoy))[0];
+    if (geçerli) {
+      const a = sec.alan === "alt" ? sec.ç.adet : 9 - sec.ç.adet;
+      Object.assign(s, seçenek.find(x => x.a === a));
+      s[sec.alan] = sec.ç;
+    }
     return [
       { alan: "alt", bas: 0, son: s.a - 1, isim: s.alt?.isim ?? null, ç: s.alt },
       { alan: "üst", bas: s.a - 1, son: N - 1, isim: s.üst?.isim ?? null, ç: s.üst },

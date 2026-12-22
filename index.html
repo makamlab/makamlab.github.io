@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MakamLab · Türk makam müziği atölyesi</title>
-<meta name="description" content="Türk makam müziği için 53 komalık makam rehberi, ney sesli klavye, çeşniler ve makam tezgâhı.">
+<meta name="description" content="Türk makam müziği için 53 koma üzerinden makamlar, çeşniler, perdeler, makam tezgâhı ve ney sesli klavye.">
 <meta name="theme-color" content="#0e6b6b">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="simge-32.png" type="image/png" sizes="32x32">
@@ -12,15 +12,18 @@
 <link rel="apple-touch-icon" href="simge-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:title" content="MakamLab">
-<meta property="og:description" content="Türk makam müziği için 53 komalık makam rehberi, ney sesli klavye, çeşniler ve makam tezgâhı.">
+<meta property="og:description" content="Türk makam müziği için 53 koma üzerinden makamlar, çeşniler, perdeler, makam tezgâhı ve ney sesli klavye.">
 <meta property="og:image" content="https://makamlab.github.io/simge-512.png">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" id="tasarım-stil" href="css/tasarim-yazma.css">
 <script>
 (() => {
-  const p = new URLSearchParams(location.search).get("tasarim");
+  const s_ = new URLSearchParams(location.search), p = s_.get("tasarim");
   let t = p;
-  try { if (p === null) t = localStorage.getItem("makamlab.tasarim"); } catch { }
+  try {
+    if (s_.has("beta") ? s_.get("beta") === "0" : localStorage.getItem("makamlab.beta") !== "1") return;
+    if (p === null) t = localStorage.getItem("makamlab.tasarim");
+  } catch { return; }
   if (!["klasik", "sade", "panel", "cetvel", "mesk"].includes(t)) return;
   document.documentElement.dataset.tasarim = t;
   const s = document.getElementById("tasarım-stil");

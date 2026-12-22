@@ -1,13 +1,12 @@
 import {
   el, makamBilgi, komaAdı, rol, notaÇal, seçiliMakam, makamSeç, kıyasOku, kıyasYaz, aralıkHarfi, ARALIK_ADI,
-  TEZGAH_ADI, tezgâhSatırı, tezgâhKodu,
 } from "../ortak.js";
 import { sıraÇal, sus } from "../ses.js";
 import { tasfiye } from "../nazariyat.js";
-import { çeşniHesabı, tezgâhHesabı, çeşniAdı } from "./hesap.js";
+import { çeşniHesabı, çeşniAdı } from "./hesap.js";
 import {
-  çalanıBoya, makamKur, adresYaz, makamSüzgeci, aileBaşı, çeşniParçaları, seyirDüğmeleri, künyeÇiz, kutuÇiz, güçlüSeçici,
-  eşleşmeYazısı, klavyeSar, kulakSar, sürükle, enYakını, makamBağı,
+  çalanıBoya, makamKur, adresYaz, makamSüzgeci, aileBaşı, çeşniParçaları, seyirDüğmeleri, künyeÇiz,
+  klavyeSar, kulakSar, sürükle, enYakını, makamBağı,
 } from "./parca.js";
 
 const DAR = matchMedia("(max-width: 700px)");
@@ -220,74 +219,6 @@ export const kulak = {
     kök.append(el("div", { sınıf: "cv-sınav" }, sar.sekmeler, sar.içerik), levha);
     kap.append(kök);
     return { kapat: sar.kapat };
-  },
-};
-
-export const tezgah = {
-  aç(kap, naz, arg) {
-    const hesap = tezgâhHesabı(naz, arg);
-    const baş = cetvelBaşı(naz, "Tezgâh");
-    const masa = el("div", { sınıf: "cv-masa" }), kutular = el("div", { sınıf: "cv-kutular" }), netice = el("div", { sınıf: "cv-netice", "aria-live": "polite" });
-    const kök = el("div", { sınıf: "cv cv-tezgâh" },
-      el("p", { sınıf: "ipucu" }, "Tutamakları cetvelde kaydırın yahut kutulardan seçin. Seçilen kilitlenir, en çok üç kilit; kalanı kendiliğinden gelir."),
-      kutular, baş.öğe, masa, netice);
-    kap.append(kök);
-    let min = -25, max = 88, naz_ = naz;
-
-    function çiz() {
-      const s = hesap.çözümle(), tam = hesap.bütün(s);
-      const orta = [s.D, s.O, s.T].filter(k => k != null);
-      if (DAR.matches && orta.length) { min = Math.min(...orta) - 14; max = min + 81; } else { min = -25; max = 109; }
-      kök.style.setProperty("--min", min); kök.style.setProperty("--boy", max - min);
-      baş.kur(min, max);
-      kutular.replaceChildren(...["D", "O", "T", "A", "Ü"].map(k => kutuÇiz(hesap, k, s, çiz)), güçlüSeçici(hesap, çiz));
-      const alan = eksen("cv-tutamaklar", 0);
-      if (s.D != null && s.T != null) alan.append(el("span", yer(s.D, { sınıf: "cv-hat", style: `--son:${s.T}` })));
-      for (const [k, ad, r] of [["D", "Durak", "durak"], ["O", "Orta", "orta"], ["T", "Tiz", "tiz"]]) {
-        const v = s[k]; if (v == null) continue;
-        const seçenek = hesap.seçenekler(k);
-        const t = el("button", yer(v, { sınıf: `cv-tutamak ${r}` + (hesap.kilitli(k) ? " kilitli" : ""), role: "slider", "aria-label": ad, "aria-valuenow": v, "aria-valuetext": hesap.ad(v), "aria-valuemin": seçenek[0], "aria-valuemax": seçenek[seçenek.length - 1] }), el("i"), el("span", {}, hesap.ad(v)));
-        t.addEventListener("keydown", e => {
-          const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d) return;
-          e.preventDefault();
-          const y = seçenek[seçenek.indexOf(v) + d]; if (y == null) return;
-          hesap.seç(k, y); çiz(); masa.querySelector(".cv-tutamak." + r)?.focus();
-        });
-        sürükle(t, (e, bitti) => {
-          const kutu = alan.getBoundingClientRect();
-          const y = enYakını(min + (e.clientX - kutu.left) / kutu.width * (max - min), seçenek);
-          t.style.setProperty("--k", y); t.lastChild.textContent = hesap.ad(y); baş.göster(y);
-          if (bitti) { baş.göster(null); if (y !== v) { hesap.seç(k, y); çiz(); notaÇal(y, .5); } }
-        });
-        alan.append(t);
-      }
-      const kol = s.A && s.Ü && s.D != null && s.O != null ? [[s.A, s.D, s.O, "alt"], [s.Ü, s.O, null, "üst"]] : [];
-      let b = null;
-      netice.replaceChildren();
-      if (tam.durak && tam.alt && tam.üst) {
-        const kod = tezgâhKodu(tam), satır = tezgâhSatırı(naz, kod);
-        localStorage.setItem("makamlab.tezgah", kod);
-        adresYaz("tezgah", kod);
-        if (satır) { naz_ = naz.özel(satır); b = makamBilgi(naz_, TEZGAH_ADI); }
-        if (b) {
-          const son = b.komalar[b.komalar.length - 1], e = eşleşmeYazısı(naz, b), toplam = son - b.durakK;
-          netice.append(e.öğe, seyirDüğmeleri(naz_, b, el("a", { sınıf: "düğme", href: "#/klavye/" + encodeURIComponent("tezgâh:" + kod) }, "Klavyede çal")),
-            toplam !== 53 ? el("p", { sınıf: "ipucu" }, `Dizi ${toplam} koma tutuyor; tam sekizli 53 komadır.`) : "",
-            el("h3", { sınıf: "cv-aile" }, "Yanına konan makamlar"),
-            el("div", { sınıf: "cv-liste" }, e.komşu.map(o => el("div", { sınıf: "cv-satır" }, el("div", { sınıf: "cv-kol" }, el("span", { sınıf: "cv-ad" }, makamBağı(o.isim))),
-              el("div", { sınıf: "cv-gövde" }, eksen("cv-ince", o.durakK - b.durakK, diziÇubuğu(naz, o)))))));
-        }
-      } else netice.append(el("p", { sınıf: "ipucu" }, "Boş kutuları seçin; makamınız burada belirecek."));
-      const üstSon = b ? b.komalar[b.komalar.length - 1] : s.T;
-      masa.replaceChildren(
-        satırla("", eksen("cv-ayraçlar", 0, kol.map(([ç, a, z, t]) => el("span", yer(a, { sınıf: "cv-ayraç " + t, style: `--son:${z ?? üstSon};--kat:0` }), el("span", {}, çeşniAdı(ç)))))),
-        satırla("", alan), b ? satırla("Dizi", eksen("cv-iri", 0, diziÇubuğu(naz_, b, { büyük: true }))) : "");
-    }
-    const satırla = (ad, ...x) => el("div", { sınıf: "cv-satır düz" }, el("div", { sınıf: "cv-kol" }, ad), el("div", { sınıf: "cv-gövde" }, x));
-    const dinleme = çalanıBoya(kök, n => baş.göster(n?.koma ?? null));
-    DAR.addEventListener("change", çiz);
-    çiz();
-    return { kapat() { dinleme(); DAR.removeEventListener("change", çiz); } };
   },
 };
 

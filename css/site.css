@@ -235,6 +235,8 @@ td.alternatif .nokta { color: var(--alternatif); }
     padding: .3rem .4rem calc(.3rem + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--kart) 92%, transparent);
     backdrop-filter: blur(10px); border-top: 1px solid var(--çizgi); box-shadow: 0 -4px 18px rgba(0, 0, 0, .08); }
   #gezinti a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .35rem .2rem; border-radius: 14px; font-size: .74rem; font-weight: 600; color: var(--soluk); }
+  #gezinti:has(.beta-im) { overflow-x: auto; scrollbar-width: none; }
+  #gezinti:has(.beta-im) a { flex: 1 0 4.4rem; white-space: nowrap; }
   #gezinti a:hover { transform: none; }
   #gezinti a::after { display: none; }
   #gezinti a[aria-current] { background: var(--vurgu-açık); color: var(--vurgu); }

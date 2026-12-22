@@ -6,14 +6,16 @@ dinleyerek tahlil eden bir atölye. Tarayıcıda çalışır:
 
 ## Özellikler
 
-- **Makam rehberi** — dizi, durak, güçlü, yeden, tiz durak, seyir, alt ve
+- **Makamlar** — dizi, durak, güçlü, yeden, tiz durak, seyir, alt ve
   üst çeşniler; seyri ney sesiyle çalar, makamları yan yana karşılaştırır
+- **Çeşniler** — dörtlü ve beşlileri istenen perdede çalar, kullanıldığı
+  makamları gösterir
+- **Perdeler** — iki sekizlinin bütün perdeleri tek tel üzerinde; her
+  perdenin nota yazımı, aralıkları, durak yahut güçlü olduğu makamlar
+- **Tezgâh** — perde kaydırarak, çeşni takarak, güçlü ve seyir
+  değiştirerek dizi kurar; çıkan makamın adını anında söyler
 - **Klavye** — Türkçe Q üzerinde izomorfik ızgara; ara perdeler, oktav
   kaydırma, dokunmatik ekran desteği
-- **Tezgâh** — durak, orta, tiz ve iki çeşniden makam kurar, mevcut
-  makamlarla kıyaslar
-- **Çeşni** — dörtlü ve beşlileri istenen perdede çalar, kullanıldığı
-  makamları gösterir
 - **53-TET nazariyat motoru** — perde, çeşni ve makam dizileri; her perde
   `mutlak_koma` üzerinden tek hesapla seslendirilir. Diziler TDV İslâm
   Ansiklopedisi'yle teyitlidir; gövde aileleri için bkz.

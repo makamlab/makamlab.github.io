@@ -3,21 +3,26 @@ import { el } from "./ortak.js";
 import { sesDüzeyi, sesDüzeyiOku, sus } from "./ses.js";
 import * as rehber from "./sayfa/rehber.js";
 import * as klavye from "./sayfa/klavye.js";
-import * as tezgah from "./sayfa/tezgah.js";
 import * as cesni from "./sayfa/cesni.js";
 import * as deneme from "./sayfa/deneme.js";
+import * as perdeler from "./sayfa/perdeler.js";
+import * as kulak from "./sayfa/kulak.js";
+import * as akort from "./sayfa/akort.js";
 import * as yRehber from "./sayfa/yazma/rehber.js";
 import * as yKlavye from "./sayfa/yazma/klavye.js";
-import * as yTezgah from "./sayfa/yazma/tezgah.js";
 import * as yCesni from "./sayfa/yazma/cesni.js";
+import * as yKulak from "./sayfa/yazma/kulak.js";
 
 const SAYFALAR = {
-  rehber: { ad: "Makam Rehberi", kısa: "Rehber", modül: rehber, yazma: yRehber },
-  klavye: { ad: "Klavye", kısa: "Klavye", modül: klavye, yazma: yKlavye },
-  tezgah: { ad: "Tezgâh", kısa: "Tezgâh", modül: tezgah, yazma: yTezgah },
-  cesni: { ad: "Çeşni", kısa: "Çeşni", modül: cesni, yazma: yCesni },
-  deneme: { ad: "Deneme Alanı", kısa: "Deneme", modül: deneme, beta: true },
+  rehber: { ad: "Makamlar", modül: rehber, yazma: yRehber, tema: "rehber" },
+  cesni: { ad: "Çeşniler", modül: cesni, yazma: yCesni, tema: "cesni" },
+  perdeler: { ad: "Perdeler", modül: perdeler },
+  tezgah: { ad: "Tezgâh", modül: deneme },
+  klavye: { ad: "Klavye", modül: klavye, yazma: yKlavye, tema: "klavye" },
+  kulak: { ad: "Eğitim", modül: kulak, yazma: yKulak, tema: "kulak", beta: true },
+  akort: { ad: "Akort", modül: akort, beta: true },
 };
+const ESKİ_ADRES = { deneme: "tezgah", makamlar: "rehber", cesniler: "cesni" };
 
 const SİMGELER = {
   rehber: '<path d="M4 5.5C4 4.7 4.7 4 5.5 4H10c1.1 0 2 .9 2 2v14c0-.8-.7-1.5-1.5-1.5h-5c-.8 0-1.5-.7-1.5-1.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H14c-1.1 0-2 .9-2 2v14c0-.8.7-1.5 1.5-1.5h5c.8 0 1.5-.7 1.5-1.5z"/>',
@@ -25,14 +30,14 @@ const SİMGELER = {
   akort: '<path d="M4 18a8 8 0 0 1 16 0"/><path d="M12 18l4-7"/><circle cx="12" cy="18" r="1.3" fill="currentColor"/>',
   cesni: '<path d="M5 19l4-6 4 3 6-9"/><circle cx="5" cy="19" r="1.3" fill="currentColor"/><circle cx="9" cy="13" r="1.3" fill="currentColor"/><circle cx="13" cy="16" r="1.3" fill="currentColor"/><circle cx="19" cy="7" r="1.3" fill="currentColor"/>',
   kulak: '<path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5.5 1.6"/><path d="M10 9.5a2 2 0 0 1 4 0c0 1.2-1.2 1.6-1.6 2.6"/>',
-  deneme: '<path d="M3 19h18M6 19v-8M12 19V7M18 19v-5"/><circle cx="6" cy="9" r="2" fill="currentColor"/><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="18" cy="12" r="2" fill="currentColor"/>',
-  tezgah: '<path d="M10 3h4M11 3v6l-5 9a2 2 0 0 0 1.8 3h8.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M8 15h8"/>',
+  tezgah: '<path d="M3 19h18M6 19v-8M12 19V7M18 19v-5"/><circle cx="6" cy="9" r="2" fill="currentColor"/><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="18" cy="12" r="2" fill="currentColor"/>',
+  perdeler: '<path d="M3 12h18M6 7v10M10 9.500v5M14 7v10M18 9.500v5"/>',
 };
 
 const BETA = (() => {
   const p = new URLSearchParams(location.search);
   if (p.has("beta")) {
-    if (p.get("beta") === "0") localStorage.removeItem("makamlab.beta");
+    if (p.get("beta") === "0") for (const a of ["beta", "tasarim", "tasarimSecici"]) localStorage.removeItem("makamlab." + a);
     else localStorage.setItem("makamlab.beta", "1");
   }
   return localStorage.getItem("makamlab.beta") === "1";
@@ -44,11 +49,12 @@ const TEMA_MODÜLÜ = { cetvel: () => import("./tema/cetvel.js"), mesk: () => im
 const temaSayfaları = {};
 const VARSAYILAN_TASARIM = "yazma";
 function tasarımKur() {
+  if (!BETA) return;
   const p = new URLSearchParams(location.search);
   if (p.has("tasarim")) {
     const t = p.get("tasarim");
-    if (t === "0") { localStorage.removeItem("makamlab.tasarim"); localStorage.removeItem("makamlab.tasarimSecici"); }
-    else { localStorage.setItem("makamlab.tasarimSecici", "1"); if (TASARIMLAR[t]) localStorage.setItem("makamlab.tasarim", t); }
+    if (t === "0") { localStorage.removeItem("makamlab.tasarim"); localStorage.setItem("makamlab.tasarimSecici", "0"); }
+    else { localStorage.removeItem("makamlab.tasarimSecici"); if (TASARIMLAR[t]) localStorage.setItem("makamlab.tasarim", t); }
   }
   const uygula = t => {
     if (!TASARIMLAR[t]) t = VARSAYILAN_TASARIM;
@@ -65,11 +71,11 @@ function tasarımKur() {
     if (naz) yönlen();
   };
   let seçici = null;
-  if (localStorage.getItem("makamlab.tasarimSecici") === "1") {
+  if (localStorage.getItem("makamlab.tasarimSecici") !== "0") {
     seçici = el("div", { sınıf: "tasarım-seçici", role: "group", "aria-label": "Tasarım" },
       el("span", {}, "Tasarım"),
       Object.entries(TASARIMLAR).map(([t, a]) => el("button", { "data-t": t, onclick: () => uygula(t) }, a)),
-      el("button", { sınıf: "kapat", title: "Seçiciyi gizle", "aria-label": "Seçiciyi gizle", onclick: () => { localStorage.removeItem("makamlab.tasarimSecici"); seçici.remove(); } }, "✕"));
+      el("button", { sınıf: "kapat", title: "Seçiciyi gizle", "aria-label": "Seçiciyi gizle", onclick: () => { localStorage.setItem("makamlab.tasarimSecici", "0"); seçici.remove(); } }, "✕"));
     document.body.append(seçici);
   }
   uygula(localStorage.getItem("makamlab.tasarim"));
@@ -84,7 +90,7 @@ function gezintiKur() {
   gezinti.replaceChildren(...Object.entries(SAYFALAR).filter(([k]) => açık(k)).map(([k, s]) => {
     const simge = el("span", { sınıf: "nav-simge", "aria-hidden": "true" });
     simge.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SİMGELER[k]}</svg>`;
-    return el("a", { href: "#/" + k, "data-sayfa": k }, simge, el("span", { sınıf: "uzun" }, s.ad), el("span", { sınıf: "kısa" }, s.kısa),
+    return el("a", { href: "#/" + k, "data-sayfa": k }, simge, el("span", {}, s.ad),
       s.beta ? el("sup", { sınıf: "beta-im" }, "beta") : null);
   }));
   const düzey = el("input", { type: "range", min: "0", max: "1.5", step: "0.05", value: String(sesDüzeyiOku()), "aria-label": "Ses düzeyi" });
@@ -109,7 +115,8 @@ async function yönlen() {
   const bu = ++sefer;
   try { await temaYükle(); } catch (e) { console.error(e); }
   if (bu !== sefer) return;
-  const [ad, ...kalan] = location.hash.replace(/^#\/?/, "").split("/");
+  let [ad, ...kalan] = location.hash.replace(/^#\/?/, "").split("/");
+  ad = ESKİ_ADRES[ad] ?? ad;
   const sayfa = açık(ad) ? ad : "rehber";
   try { etkin?.kapat?.(); } catch (e) { console.error(e); }
   document.getElementById("ses-ayar").classList.remove("açık");
@@ -119,7 +126,7 @@ async function yönlen() {
   try {
     const s = SAYFALAR[sayfa];
     const t = document.documentElement.dataset.tasarim;
-    const modül = (t === "yazma" && s.yazma) || temaSayfaları[t]?.[sayfa] || s.modül;
+    const modül = (t === "yazma" && s.yazma) || temaSayfaları[t]?.[s.tema] || s.modül;
     etkin = modül.aç(kap, naz, arg) || null;
   } catch (e) {
     console.error(e);

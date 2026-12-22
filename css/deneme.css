@@ -91,6 +91,23 @@
 .dn-nokta.seçili::before { background: var(--güçlü); border-color: var(--güçlü); transform: scale(1.35); }
 .dn-nokta-ad { position: absolute; left: 0; top: 270px; font-size: .82rem; line-height: 20px; color: var(--güçlü); }
 
+.dn-kayıt-ad { color: var(--güçlü); font-weight: 600; }
+.dn-kayıt-form { display: flex; gap: .4rem; margin-bottom: .4rem; }
+.dn-kayıt-form input { flex: 1; min-width: 0; padding: .4rem .6rem; font: inherit; color: var(--yazı); background: var(--zemin); border: 1px solid var(--çizgi-koyu); border-radius: var(--yarıçap); }
+.dn-kayıtlar { list-style: none; margin: .4rem 0 .7rem; padding: 0; }
+.dn-kayıtlar li { display: flex; align-items: center; border-bottom: 1px solid var(--çizgi); }
+.dn .dn-kayıtlar button { border: 0; background: none; border-radius: 0; padding: .45rem .3rem; }
+.dn .dn-kayıt-aç { flex: 1; min-width: 0; justify-content: flex-start; text-align: left; overflow-wrap: anywhere; }
+.dn .dn-kayıtlar .seçili .dn-kayıt-aç { color: var(--güçlü); font-weight: 700; }
+.dn .dn-kayıt-sil { color: var(--soluk); font-size: .88rem; }
+.dn .dn-kayıtlar button:hover { color: var(--vurgu); }
+
+.dn-seçmece { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
+.dn-seçmece label { display: grid; gap: .15rem; padding: .4rem .7rem .5rem; background: var(--kart); border: 1px solid var(--çizgi); border-top: 4px solid var(--renk); border-radius: var(--yarıçap); }
+.dn-seçmece span { font-size: .85rem; color: var(--renk); font-weight: 600; }
+.dn-seçmece select { width: 100%; min-width: 0; font-size: 1.02rem; }
+.dn-seçmece .durak { --renk: var(--durak); } .dn-seçmece .güçlü { --renk: var(--güçlü); } .dn-seçmece .alt { --renk: var(--alt); } .dn-seçmece .üst { --renk: var(--üst); }
+
 .dn-ayar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.6rem; border-top: 1px solid var(--çizgi); padding-top: .6rem; }
 .dn-seyir-kap { display: flex; align-items: center; gap: .5rem; min-width: 0; }
 .dn-seyirler { display: flex; gap: .35rem; }
@@ -163,6 +180,9 @@
   .dn .dn-bayrak.iki { right: 34px; }
   .dn .dn-bayrak::after { display: none; }
 
+  .dn-seçmece { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+  .dn-seçmece label { padding: .25rem .5rem .4rem; }
+  .dn-seçmece select { font-size: .95rem; padding: .35rem .3rem; }
   .dn-ayar { gap: .5rem; }
   .dn-ayar label { flex: 1 1 100%; } .dn-ayar label select { flex: 1; }
   .dn-seyir-kap { flex: 1 1 100%; } .dn-seyir-kap > span { display: none; }

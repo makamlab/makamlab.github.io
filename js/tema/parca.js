@@ -6,7 +6,7 @@ import { KOMA, bulunmaEki, tasfiye } from "../nazariyat.js";
 import { OKUYUŞ } from "../sayfa/rehber.js";
 import * as klasikKlavye from "../sayfa/klavye.js";
 import * as klasikKulak from "../sayfa/kulak.js";
-import { KUTULAR, çeşniAdı, çeşniMi, eşleştir } from "./hesap.js";
+import { çeşniAdı } from "./hesap.js";
 
 export const virgüllü = l => l.flatMap((x, i) => (i ? [", ", x] : [x]));
 export const makamBağı = isim => el("a", { href: "#/rehber/" + encodeURIComponent(isim) }, isim);
@@ -95,51 +95,6 @@ export function künyeÇiz(naz, isim, git) {
     öğe("Okunduğu yer", OKUYUŞ[isim]),
     öğe("Perdece ikizi", ikiz.length ? virgüllü(ikiz.map(i => el("button", { sınıf: "metin-düğme", onclick: () => git(i) }, i))) : null),
     öğe("Alternatif perde", b.ayrık.length ? b.ayrık.map(p => perdeAdı(naz, p)).join(", ") : null, "alternatif"));
-}
-
-export function kutuÇiz(hesap, k, sonuç, yenile) {
-  const [, başlık, sınıf] = KUTULAR.find(x => x[0] === k);
-  const kilitli = hesap.kilitli(k), v = sonuç[k], seçenekler = hesap.seçenekler(k), dolu = hesap.kilitDolu();
-  const s = el("select", { "aria-label": başlık },
-    v == null ? el("option", { value: "" }, `seçin (${seçenekler.length})`) : null,
-    seçenekler.map(x => el("option", { value: String(x) }, hesap.yazı(k, x))));
-  s.value = v == null ? "" : String(v);
-  s.addEventListener("change", () => { if (s.value) { hesap.seç(k, çeşniMi(k) ? s.value : Number(s.value)); yenile(); } });
-  return el("div", { sınıf: `t-kutu t-kutu-${sınıf}` + (kilitli ? " kilitli" : v == null ? " boş" : " hesaplı") },
-    el("span", { sınıf: "t-kutu-ad" }, başlık), s,
-    el("button", {
-      sınıf: "t-kilit", "aria-pressed": String(kilitli), disabled: !kilitli && (dolu || v == null),
-      title: kilitli ? "Kilidi aç" : dolu ? "Önce bir kilidi açın" : "Kilitle", "aria-label": (kilitli ? "Kilidi aç: " : "Kilitle: ") + başlık,
-      onclick: () => { hesap.kilitDeğiş(k); yenile(); },
-    }, kilitSimgesi(kilitli)));
-}
-function kilitSimgesi(kapalı) {
-  return svg("svg", { viewBox: "0 0 16 16", width: 15, height: 15, fill: "none", stroke: "currentColor", "stroke-width": 1.5, "aria-hidden": "true" },
-    svg("rect", { x: 3, y: 7, width: 10, height: 7, rx: 1.5, fill: kapalı ? "currentColor" : "none" }),
-    svg("path", { d: kapalı ? "M5 7V5a3 3 0 0 1 6 0v2" : "M5 7V4.5a3 3 0 0 1 5.8-1" }));
-}
-
-export function güçlüSeçici(hesap, yenile) {
-  return el("div", { sınıf: "t-ikili", role: "group", "aria-label": "Güçlü" }, el("span", {}, "Güçlü"),
-    [["orta", "Orta"], ["tiz", "Tiz"]].map(([k, a]) => el("button", {
-      sınıf: hesap.yer === k ? "seçili" : "", "aria-pressed": String(hesap.yer === k),
-      title: k === "orta" ? "Çeşnilerin birleştiği perde; seyir duraktan çıkar" : "Durağın oktavı; seyir tepeden iner",
-      onclick: () => { hesap.yer = k; yenile(); },
-    }, a)));
-}
-
-export function eşleşmeYazısı(naz, b) {
-  const e = eşleştir(naz, b);
-  const kutu = (sınıf, ...x) => el("p", { sınıf: "t-eşleşme " + sınıf }, x);
-  let öğe;
-  if (e.tam.length) öğe = kutu("tebrik", el("b", {}, "Tebrikler! "), "Bu dizi ve güçlü ", virgüllü(e.tam.map(o => makamBağı(o.isim))), " makamının aynısı.");
-  else if (e.aynı.length) öğe = kutu("bilinen", "Bu dizi ", virgüllü(e.aynı.map(o => makamBağı(o.isim))), " makamının dizisi; onun güçlüsü ",
-    virgüllü(e.aynı.map(o => o.m.güçlü || "—")), ". Güçlü farkıyla yeni bir seyir kurdunuz.");
-  else if (e.göçük.length) öğe = kutu("bilinen", "Aynı aralıklar ", virgüllü(e.göçük.map(o => el("span", {}, makamBağı(o.isim), ` (durağı ${o.m.durak})`))),
-    " makamında var; siz onu başka bir durağa göçürdünüz.");
-  else öğe = kutu("yeni", el("b", {}, "Yeni bir dizi! "), "En yakınlar: ", virgüllü(e.yakın.map(x => el("span", {}, makamBağı(x.o.isim), ` (${x.fark} perde farklı)`))), ".");
-  const komşu = [...e.aynı, ...e.göçük, ...e.yakın.map(x => x.o)].slice(0, 4);
-  return { öğe, komşu };
 }
 
 export function klavyeSar(naz, arg, { kurulunca, basılınca, bırakılınca }) {

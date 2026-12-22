@@ -30,6 +30,15 @@ const yanyana = (l, son = " ile ") => l.flatMap((x, i) => (i ? [i === l.length -
 const hecele = s => s.replace("gerdaniye", "gerda\u00ADniye").replace("muhayyer", "muhay\u00ADyer").replace("sümbüle", "süm\u00ADbüle");
 const yön = f => `${Math.abs(f)} koma ${f < 0 ? "pes" : "tiz"}`;
 
+const KAYIT = "makamlab.tezgahKayit";
+function kayıtOku() {
+  try {
+    const l = JSON.parse(localStorage.getItem(KAYIT));
+    return Array.isArray(l) ? l.filter(x => typeof x?.ad === "string" && typeof x?.kod === "string") : [];
+  } catch { return []; }
+}
+function kayıtYaz(l) { try { localStorage.setItem(KAYIT, JSON.stringify(l)); return true; } catch { return false; } }
+
 function biçimYükle() {
   if (document.getElementById("deneme-stil")) return null;
   const l = el("link", { rel: "stylesheet", id: "deneme-stil", href: "css/deneme.css" });
@@ -62,8 +71,26 @@ export function aç(kap, naz, arg) {
   kap.append(kök);
 
   const rozet = el("span", { sınıf: "dn-rozet" }), ad = el("h2"), izahat = el("p", { sınıf: "dn-hüküm-söz" }), çareler = el("div", { sınıf: "dn-çareler" });
-  const seçici = el("select", { "aria-label": "Başlangıç makamı", onchange: () => uygula(H.baştan(seçici.value), { tür: "genel" }) },
-    H.makamlar.map(m => el("option", { value: m.isim }, görünürAd(m.isim))));
+  const seçici = el("select", { "aria-label": "Başlangıç makamı", onchange: () => {
+    const v = seçici.value;
+    if (v.startsWith("kayıt:")) kayıtAç(kayıtOku().find(x => x.ad === v.slice(6)));
+    else uygula(H.baştan(v), { tür: "genel" });
+    seçici.blur();
+  } });
+  function seçiciKur() {
+    const l = kayıtOku(), m = H.makamlar.map(m => el("option", { value: m.isim }, görünürAd(m.isim)));
+    seçici.replaceChildren(...(l.length ? [el("optgroup", { label: "Kaydettiklerim" }, l.map(x => el("option", { value: "kayıt:" + x.ad }, x.ad))), el("optgroup", { label: "Makamlar" }, m)] : m));
+    seçici.value = h.kök;
+  }
+  const kayıtlıMı = () => kayıtOku().find(x => H.eşit(H.çöz(x.kod), h));
+  const kayıtAç = x => { if (x) uygula(H.çöz(x.kod), { tür: "genel" }); };
+  function kayıtPaneli() {
+    dokunuldu({ tür: "kayıt" });
+    if (DAR.matches) izah.scrollIntoView({ block: "start", behavior: "smooth" });
+    izah.querySelector("input")?.select();
+  }
+  const kayıtD = el("button", { onclick: kayıtPaneli, title: "Kurduğunuz makamı bu tarayıcıda sakla", "aria-label": "Kaydet" }, el("span", { sınıf: "dn-uzun" }, "Kaydet"), el("span", { sınıf: "dn-kısa", "aria-hidden": "true" }, "★"));
+  const kayıtAd = el("span", { sınıf: "dn-kayıt-ad" });
   const geriD = el("button", { onclick: () => geriAl(), title: "Geri al (Ctrl+Z)", "aria-label": "Geri al" }, "↶");
   const ileriD = el("button", { onclick: () => yinele(), title: "Yinele (Ctrl+Y)", "aria-label": "Yinele" }, "↷");
   const başaD = el("button", { onclick: () => uygula(H.baştan(h.kök), { tür: "genel" }), title: "Başlangıç makamına dön", "aria-label": "Başa dön" }, el("span", { sınıf: "dn-uzun" }, "Başa dön"), el("span", { sınıf: "dn-kısa", "aria-hidden": "true" }, "⟲"));
@@ -85,22 +112,48 @@ export function aç(kap, naz, arg) {
 
   const durakS = el("select", { "aria-label": "Durak", onchange: () => uygula(H.durakTaşı(h, Number(durakS.value)), { tür: "durak" }) },
     H.duraklar.map(d => el("option", { value: String(d) }, H.perdeYaz(d))));
+  const çeşniS = Object.fromEntries([["alt", "Alt çeşni"], ["üst", "Üst çeşni"]].map(([alan, a]) => {
+    const s = el("select", { "aria-label": a, onchange: () => { const ç = H.çeşniler.find(x => x.isim === s.value); if (ç) çeşniSeç(alan, ç); } });
+    return [alan, s];
+  }));
+  function çeşniSeç(alan, ç) {
+    const ek = H.parçalar(h).find(p => p.alan === "alt")?.son, yeni = H.çeşniTak(h, alan, ç);
+    if (h.g === ek) yeni.g = alan === "alt" ? ç.adet - 1 : N - ç.adet;
+    uygula(yeni, { tür: "çeşni", alan });
+  }
+  const güçlüS = el("select", { "aria-label": "Güçlü", onchange: () => güçlüYap(Number(güçlüS.value)) });
+  const kutu = (sınıf, a, s) => el("label", { sınıf }, el("span", {}, a), s);
+  const seçmece = el("div", { sınıf: "dn-seçmece", role: "group", "aria-label": "Makamı seçerek kur", onchange: e => e.target.blur() },
+    kutu("durak", "Durak", durakS), kutu("alt", "Alt çeşni", çeşniS.alt), kutu("güçlü", "Güçlü", güçlüS), kutu("üst", "Üst çeşni", çeşniS.üst));
+  function seçmeceÇiz(parçalar) {
+    durakS.value = String(h.d);
+    güçlüS.replaceChildren(...h.r.slice(1).map((_, j) => el("option", { value: String(j + 1) }, perde(j + 1))));
+    güçlüS.value = String(h.g);
+    for (const [alan, s] of Object.entries(çeşniS)) {
+      const p = parçalar.find(x => x.alan === alan);
+      s.replaceChildren(...(p?.ç ? [] : [el("option", { value: "", disabled: true }, "adsız parça")]),
+        ...[[4, "Dörtlüler"], [5, "Beşliler"]].map(([adet, a]) => el("optgroup", { label: a }, H.çeşniler.filter(ç => ç.adet === adet)
+          .map(ç => el("option", { value: ç.isim }, çeşniAdı(ç === p?.ç ? p.isim : ç.isim))))));
+      s.value = p?.ç?.isim ?? "";
+    }
+  }
   const seyirler = el("div", { sınıf: "dn-seyirler", role: "group", "aria-label": "Seyir" });
   const izah = el("aside", { sınıf: "dn-izah", "aria-live": "polite" });
   const tuşlar = el("div", { sınıf: "dn-tuşlar", role: "group", "aria-label": "Klavye" });
 
   kök.append(
     el("header", { sınıf: "dn-baş" },
-      el("div", { sınıf: "dn-hüküm", "aria-live": "polite" }, el("div", { sınıf: "dn-ad" }, ad, rozet), izahat, çareler),
-      el("div", { sınıf: "dn-araç" }, el("label", {}, el("span", {}, "Başlangıç"), seçici), el("div", { sınıf: "dn-düğmeler" }, geriD, ileriD, başaD, bağD, çalD))),
+      el("div", { sınıf: "dn-hüküm", "aria-live": "polite" }, el("div", { sınıf: "dn-ad" }, ad, rozet, kayıtAd), izahat, çareler),
+      el("div", { sınıf: "dn-araç" }, el("label", {}, el("span", {}, "Başlangıç"), seçici), el("div", { sınıf: "dn-düğmeler" }, geriD, ileriD, başaD, kayıtD, bağD, çalD))),
+    seçmece,
     el("div", { sınıf: "dn-gövde" },
       el("section", { sınıf: "dn-sahne", "aria-label": "Dizi" }, ray,
-        el("div", { sınıf: "dn-ayar" }, el("label", {}, el("span", {}, "Durak"), durakS), el("div", { sınıf: "dn-seyir-kap" }, el("span", {}, "Seyir"), seyirler))),
+        el("div", { sınıf: "dn-ayar" }, el("div", { sınıf: "dn-seyir-kap" }, el("span", {}, "Seyir"), seyirler))),
       izah),
     tuşlar);
 
   function uygula(yeni, d = dokun, { sesli = true } = {}) {
-    if (H.eşit(yeni, h) && yeni.kök === h.kök) { dokunuldu(d); return; }
+    if (H.eşit(yeni, h) && yeni.kök === h.kök) { h = yeni; dokunuldu(d); return; }
     geçmiş.push(h);
     if (geçmiş.length > 200) geçmiş.shift();
     ileri.length = 0;
@@ -126,7 +179,7 @@ export function aç(kap, naz, arg) {
   function dokunuldu(d) { dokun = d; çiz(); }
 
   async function bağlantıVer() {
-    const u = `${location.origin}${location.pathname}?beta#/deneme/${encodeURIComponent(H.yaz(h))}`;
+    const u = `${location.origin}${location.pathname}#/tezgah/${encodeURIComponent(H.yaz(h))}`;
     try { await navigator.clipboard.writeText(u); bağYaz("Kopyalandı", "✓"); } catch { bağYaz("Kopyalanamadı", "✕"); }
     clearTimeout(yankı);
     yankı = setTimeout(() => { bağYaz("Bağlantı", "⧉"); }, 1600);
@@ -146,7 +199,7 @@ export function aç(kap, naz, arg) {
       sus();
       dokun = { tür: "perde", i };
       çiz();
-      bas("dn-taş", perdeMidi(kP(i)));
+      notaÇal(kP(i), .45);
       const kıpırda = x => {
         if (x.pointerId !== e.pointerId || !i) return;
         const fark = ((dik ? baş - x.clientY : x.clientX - baş)) / birim;
@@ -156,7 +209,6 @@ export function aç(kap, naz, arg) {
         const [a, b] = H.sınır(h, i), k = Math.max(a, Math.min(b, k0 + Math.round(fark)));
         if (k === h.r[i]) return;
         h = H.kaydır(h, i, k);
-        bas("dn-taş", perdeMidi(kP(i)));
         çiz();
       };
       const bitir = x => {
@@ -165,9 +217,9 @@ export function aç(kap, naz, arg) {
         for (const o of ["pointerup", "pointercancel", "lostpointercapture"]) t.removeEventListener(o, bitir);
         t.classList.remove("tutuldu");
         tutulan = null;
-        bırak("dn-taş");
         if (!H.eşit(h, ilk)) { geçmiş.push(ilk); ileri.length = 0; }
         çiz();
+        if (oynadı) notaÇal(kP(i), .7);
       };
       t.addEventListener("pointermove", kıpırda);
       for (const o of ["pointerup", "pointercancel", "lostpointercapture"]) t.addEventListener(o, bitir);
@@ -270,7 +322,7 @@ export function aç(kap, naz, arg) {
       söz = ["Altta ", yanyana(p("alt")), ", üstte ", yanyana(p("üst")), "; güçlü ", koma("güçlü", perde(h.g)), ", seyir ", h.s, ".",
         öteki.length ? [" ", yanyana(öteki.map(x => el("b", {}, görünürAd(x)))), " da buradaki künyesiyle aynı; ayrılıkları geçkide ve seyrin inceliğinde."] : null,
         eksik.length ? [" ", yanyana(eksik.map(x => el("b", {}, görünürAd(x)))), " bu diziye alternatif perde de katar."] : null, " ",
-        el("a", { href: "#/rehber/" + encodeURIComponent(m.isim) }, "Rehberde aç")];
+        el("a", { href: "#/rehber/" + encodeURIComponent(m.isim) }, "Makamı incele")];
       if (!tutulan) sonAd = m.isim;
       h.y = m.y;
     } else if (t.aynı.length) {
@@ -311,12 +363,45 @@ export function aç(kap, naz, arg) {
   }
   const hamleYeri = x => (x.tür === "perde" ? { tür: "perde", i: x.i } : x.tür === "çeşni" ? { tür: "çeşni", alan: x.alan } : { tür: x.tür });
 
+  let silinen = null;
+  function kayıtGövdesi() {
+    const l = kayıtOku(), bu = l.find(x => H.eşit(H.çöz(x.kod), h));
+    const girdi = el("input", { type: "text", maxlength: "40", "aria-label": "Ad", placeholder: "Makama bir ad verin", autocomplete: "off" });
+    girdi.value = bu?.ad ?? ad.textContent;
+    const düğme = el("button", { sınıf: "birincil", type: "submit" }), haber = el("p", { sınıf: "dn-sönük" });
+    const yokla = () => {
+      const a = girdi.value.trim(), eski = l.find(x => x.ad === a);
+      düğme.textContent = eski && eski !== bu ? "Üzerine yaz" : "Kaydet";
+      düğme.disabled = !a || (eski && eski === bu);
+      haber.textContent = eski && eski !== bu ? "Bu adla başka bir kaydınız var." : eski ? "Bu hâl kayıtlı." : "";
+    };
+    girdi.addEventListener("input", yokla);
+    yokla();
+    const form = el("form", { sınıf: "dn-kayıt-form", onsubmit: e => {
+      e.preventDefault();
+      const a = girdi.value.trim();
+      if (!a || düğme.disabled) return;
+      silinen = null;
+      if (!kayıtYaz([{ ad: a, kod: H.yaz(h) }, ...l.filter(x => x.ad !== a)])) { haber.textContent = "Kaydedilemedi: tarayıcı saklamaya izin vermiyor."; return; }
+      seçiciKur();
+      çiz();
+    } }, girdi, düğme);
+    const satır = x => el("li", { sınıf: x === bu ? "seçili" : "" },
+      el("button", { sınıf: "dn-kayıt-aç", title: "Tezgâha al", onclick: () => { silinen = null; uygula(H.çöz(x.kod), { tür: "kayıt" }); } }, x.ad),
+      el("button", { sınıf: "dn-kayıt-sil", "aria-label": x.ad + " kaydını sil", onclick: () => { silinen = { x, i: l.indexOf(x) }; kayıtYaz(l.filter(y => y !== x)); seçiciKur(); çiz(); } }, "Sil"));
+    return [form, haber,
+      silinen ? el("p", {}, `${silinen.x.ad} silindi. `, el("button", { sınıf: "dn-çip", onclick: () => { const g = kayıtOku().filter(y => y.ad !== silinen.x.ad); g.splice(silinen.i, 0, silinen.x); kayıtYaz(g); silinen = null; seçiciKur(); çiz(); } }, "Geri getir")) : null,
+      l.length ? el("ul", { sınıf: "dn-kayıtlar" }, l.map(satır)) : null,
+      el("p", { sınıf: "dn-sönük" }, "Kayıtlar yalnız bu tarayıcıda durur. Başka cihaza yahut birine göndermek için Bağlantı düğmesini kullanın.")];
+  }
+
   const izahlar = {
-    genel: () => ["Oynayın", [el("p", {}, "Bir perdeyi tutup kaydırın, bir çeşniyi değiştirin, güçlünün yerini oynatın: makamın adı o anda değişir. Dokunduğunuz şeyin izahı burada çıkar.")]],
+    kayıt: () => ["Kaydettiklerim", kayıtGövdesi()],
+    genel: () => ["Oynayın", [el("p", {}, "Durağı, çeşnileri ve güçlüyü yukarıdan seçin yahut perdeleri tutup kaydırın: makamın adı o anda değişir. Dokunduğunuz şeyin izahı burada çıkar.")]],
     perde(d) {
       const i = d.i, s = [];
       s.push(el("p", {}, koma(rolü(i) || "tut", perde(i)), i ? `, duraktan ${h.r[i]} koma tizde (yaklaşık ${Math.round(h.r[i] * 1200 / 53)} sent).` : ", dizinin başladığı perde."));
-      if (!i) s.push(el("p", {}, "Ezgi burada karar verir; bütün dizi bundan ölçülür. Bu yüzden tutup kaydırılmaz, aşağıdaki ", koma("durak", "Durak"), " seçimiyle bütün dizi birden taşınır."));
+      if (!i) s.push(el("p", {}, "Ezgi burada karar verir; bütün dizi bundan ölçülür. Bu yüzden tutup kaydırılmaz, yukarıdaki ", koma("durak", "Durak"), " seçimiyle bütün dizi birden taşınır."));
       else if (i === N - 1) s.push(el("p", {}, h.r[i] === 53 ? "Durağın sekizlisi: aynı perdenin tizi, 53 koma yukarısı." : `Tam sekizli 53 komadır; burada ${h.r[i]}. Sabâ'da da böyledir: dizi sekizliye varmadan kapanır.`));
       if (i && i === h.g) s.push(el("p", {}, "Şimdi ", koma("güçlü", "güçlü"), " bu: duraktan sonra en çok üstünde durulan perde."));
       if (i) {
@@ -367,7 +452,7 @@ export function aç(kap, naz, arg) {
 
   function izahÇiz(t, parçalar) {
     const [başlık, gövde] = izahlar[dokun.tür](dokun, t, parçalar);
-    const l = dokun.tür === "çeşni" || tutulan ? [] : H.komşular(h).filter(x => dokun.tür !== "perde" || x.tür !== "perde" || x.i !== dokun.i);
+    const l = dokun.tür === "çeşni" || dokun.tür === "kayıt" || tutulan ? [] : H.komşular(h).filter(x => dokun.tür !== "perde" || x.tür !== "perde" || x.i !== dokun.i);
     izah.replaceChildren(el("div", { sınıf: "dn-izah-gövde" }, el("h3", {}, başlık), gövde),
       l.length ? el("div", { sınıf: "dn-hamle" }, el("h3", {}, "Bir hamle ötede"), el("div", { sınıf: "dn-çipler" },
         l.map(x => çip(x.isim, hamleSözü(x) + (x.tam ? "" : "; yalnız dizisi"), () => uygula(x.yeni, hamleYeri(x)))))) : "");
@@ -429,11 +514,13 @@ export function aç(kap, naz, arg) {
     tuşlarıYaz();
     işaretle();
     seçici.value = h.kök;
-    durakS.value = String(h.d);
+    const kayıtlı = tutulan ? null : kayıtlıMı();
+    kayıtAd.textContent = kayıtlı ? "★ " + kayıtlı.ad : "";
+    seçmeceÇiz(parçalar);
     geriD.disabled = !geçmiş.length;
     ileriD.disabled = !ileri.length;
     başaD.disabled = H.eşit(h, H.baştan(h.kök));
-    if (!tutulan) history.replaceState(null, "", "#/deneme/" + encodeURIComponent(H.yaz(h)));
+    if (!tutulan) history.replaceState(null, "", "#/tezgah/" + encodeURIComponent(H.yaz(h)));
   }
 
   const kodlar = new Map(Object.entries(TUŞLAR).flatMap(([o, [l]]) => l.map((kod, c) => [kod, [c, Number(o)]])));
@@ -462,6 +549,7 @@ export function aç(kap, naz, arg) {
   });
 
   tuşlarıKur();
+  seçiciKur();
   çiz();
   return {
     kapat() {

@@ -1,8 +1,10 @@
 import {
-  el, makamBilgi, seyirNotaları, rastgele, karıştır, ARALIK_ADI,
+  el, makamBilgi, komaAdı, seyirNotaları, seçiliMakam, makamSeçici, rastgele, karıştır, ARALIK_ADI,
+  frekansKoma, notaÇal,
 } from "../ortak.js";
 import { sıraÇal, sus } from "../ses.js";
 import { tasfiye, perdeMidi } from "../nazariyat.js";
+import { mikrofonAç } from "../perde-bul.js";
 
 function skorOku(ad) {
   try { return JSON.parse(localStorage.getItem("makamlab.skor." + ad)) || { doğru: 0, toplam: 0 }; } catch { return { doğru: 0, toplam: 0 }; }
@@ -171,13 +173,73 @@ function aralıkTanı(kap, naz, olay) {
   kap.append(el("div", { sınıf: "araç-çubuğu" }, skor), el("div", { sınıf: "düğmeler" }, ileri, tekrar), şıklar, bildirim.öğe, durum);
 }
 
+function solfej(kap, naz) {
+  let makam = naz.dizi.some(r => r.isim === seçiliMakam()) ? seçiliMakam() : "Rast", sıra = [], i = 0, tutma = 0, önceki = 0, kapat = null;
+  const çipler = el("div", { sınıf: "solfej-dizi" });
+  const durum = el("p", { sınıf: "durum", "aria-live": "polite" });
+  const canlı = el("div", { sınıf: "solfej-canlı" }, "—");
+  const mikDüğme = el("button", { sınıf: "birincil", onclick: () => (kapat ? durdur() : başlat()) }, "🎤 Başla");
+  const seçici = makamSeçici(naz, makam, v => { makam = v; kur(); });
+
+  function kur() {
+    const b = makamBilgi(naz, makam);
+    sıra = [...b.komalar, ...b.komalar.slice(0, -1).reverse()];
+    i = 0; tutma = 0;
+    çipler.replaceChildren(...sıra.map((k, j) => el("button", { sınıf: "çip-perde", onclick: () => { i = j; işaretle(); notaÇal(k); } }, komaAdı(naz, k))));
+    işaretle();
+  }
+
+  function işaretle() {
+    çipler.querySelectorAll(".çip-perde").forEach((x, j) => {
+      x.classList.toggle("tamam", j < i);
+      x.classList.toggle("sıradaki", j === i);
+    });
+    durum.textContent = i >= sıra.length ? "Tebrikler, diziyi bitirdiniz!" : `Sıradaki perde: ${komaAdı(naz, sıra[i])}`;
+  }
+
+  async function başlat() {
+    try {
+      kapat = await mikrofonAç(ölç);
+      mikDüğme.textContent = "■ Durdur";
+      önceki = performance.now();
+    } catch (e) {
+      durum.textContent = "Mikrofon açılamadı: tarayıcıdan izin verin. (" + e.name + ")";
+    }
+  }
+  function durdur() { kapat?.(); kapat = null; mikDüğme.textContent = "🎤 Başla"; }
+
+  function ölç(s) {
+    const şimdi = performance.now(), dt = şimdi - önceki;
+    önceki = şimdi;
+    if (i >= sıra.length) return;
+    if (!s.f) { tutma = 0; canlı.textContent = "…"; canlı.className = "solfej-canlı"; return; }
+    const k = frekansKoma(s.f), h = sıra[i];
+    const fark = k - (h + 53 * Math.round((k - h) / 53));
+    const sent = fark * 1200 / 53;
+    canlı.textContent = `${sent >= 0 ? "+" : "−"}${Math.abs(sent).toFixed(0)} sent`;
+    const iyi = Math.abs(sent) < 25;
+    canlı.className = "solfej-canlı " + (iyi ? "iyi" : Math.abs(sent) < 60 ? "yakın" : "uzak");
+    tutma = iyi ? tutma + dt : 0;
+    if (tutma > 400) { i++; tutma = 0; işaretle(); }
+  }
+
+  kap.append(
+    el("div", { sınıf: "araç-çubuğu" }, el("label", {}, "Makam ", seçici), mikDüğme,
+      el("button", { onclick: () => i < sıra.length && notaÇal(sıra[i]) }, "▶ Perdeyi çal"),
+      el("button", { onclick: () => { i = 0; işaretle(); } }, "↺ Baştan")),
+    çipler, canlı, durum,
+    el("p", { sınıf: "ipucu" }, "Dizi önce çıkılır, sonra inilir. Perdeyi 25 sent içinde kısa bir süre tutunca sıradakine geçilir; hangi oktavda söylediğiniz fark etmez. Rast frekansı Akort sayfasından ayarlanır."));
+  kur();
+  return () => durdur();
+}
+
 export function aç(kap, naz, arg, olay = null) {
   let sekme = sessionStorage.getItem("makamlab.kulak") || "makam";
   let kapatıcı = null;
   const çubuk = el("div", { sınıf: "sekmeler", role: "tablist" });
   const içerik = el("div", { sınıf: "kulak-içerik" });
   kap.append(el("div", { sınıf: "kulak" }, el("h2", {}, "Kulak eğitimi"), çubuk, içerik));
-  const SEKMELER = { makam: ["Makam bul", makamBul], aralık: ["Aralık tanı", aralıkTanı] };
+  const SEKMELER = { makam: ["Makam bul", makamBul], aralık: ["Aralık tanı", aralıkTanı], solfej: ["Solfej", solfej] };
   if (!SEKMELER[sekme]) sekme = "makam";
 
   function çiz() {

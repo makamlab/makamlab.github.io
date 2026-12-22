@@ -216,8 +216,6 @@ export function tezgâhSatırı(naz, kod) {
   } catch { return null; }
 }
 
-export const tezgâhKodu = s => [s.durak, s.alt, s.üst, s.yer].join(":");
-
 export function lejant() {
   return el("p", { sınıf: "lejant" },
     el("span", { sınıf: "durak" }, "durak"), el("span", { sınıf: "güçlü" }, "güçlü"),
