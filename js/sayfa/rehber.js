@@ -3,7 +3,7 @@ import {
   aralıkHarfi, rol, makamSeçici, notaÇal, lejant, merdivenÇiz, çeşniYerleri,
 } from "../ortak.js";
 import { sıraÇal, sus, çalanıDinle } from "../ses.js";
-import { tasfiye, çeşniYazısı, bulunmaEki } from "../nazariyat.js";
+import { tasfiye, çeşniYazısı, bulunmaEki, trSirala } from "../nazariyat.js";
 
 export const OKUYUŞ = {
   Saba: "Sabah ezanı",
@@ -16,7 +16,13 @@ export const OKUYUŞ = {
   Acemaşiran: "Sabah ezanında geçki",
 };
 
+export const BEKLEYEN_NOT = {
+  Arazbar: "Mürekkeb makamdır. Çârgâhta Rast beşlisiyle başlar, Karcığar gibi inip dügâhta karar verir. Güçlüleri gerdâniye ve çârgâh, seyri inicidir.",
+};
+export const HAZIRLANIYOR = "Bu makamın dizisi ve sesi hazırlanıyor.";
+
 export function aç(kap, naz, arg) {
+  let bekleyen = naz.hazırlanan.includes(arg) ? arg : null;
   let sekme = sessionStorage.getItem("makamlab.rehberSekme") || "makam";
   if (arg.startsWith("karşılaştır")) {
     sekme = "kıyas";
@@ -26,6 +32,7 @@ export function aç(kap, naz, arg) {
     makamSeç(arg);
     sekme = "makam";
   }
+  if (bekleyen) sekme = "makam";
   if (!naz.dizi.some(r => r.isim === seçiliMakam())) makamSeç("Rast");
 
   const ara = el("input", { type: "search", placeholder: "Makam ara…", "aria-label": "Makam ara", sınıf: "arama" });
@@ -54,7 +61,8 @@ export function aç(kap, naz, arg) {
       const l = kıyasOku();
       kıyasYaz(l.includes(u) ? l.filter(x => x !== u) : [...l, u]);
     } else {
-      makamSeç(u);
+      bekleyen = naz.hazırlanan.includes(u) ? u : null;
+      if (!bekleyen) makamSeç(u);
       history.replaceState(null, "", "#/rehber/" + encodeURIComponent(u));
       çekmeceKapat();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -65,13 +73,14 @@ export function aç(kap, naz, arg) {
   function listeÇiz() {
     const süz = tasfiye(ara.value);
     const kıyas = new Set(kıyasOku());
-    const seçili = seçiliMakam();
+    const seçili = bekleyen ?? seçiliMakam();
     liste.replaceChildren();
-    const öbekler = düzen === "aile" ? naz.gövdeAileleri() : new Map([[null, naz.makamSırası()]]);
+    const öbekler = new Map(düzen === "aile" ? naz.gövdeAileleri() : [[null, naz.makamSırası()]]);
+    if (sekme !== "kıyas") öbekler.set("Hazırlananlar", trSirala(naz.hazırlanan));
     for (const [aile, üyeler] of öbekler) {
       const görünür = üyeler.filter(u => !süz || tasfiye(u).includes(süz));
       if (!görünür.length) continue;
-      if (aile) liste.append(el("h3", {}, aile === "Diğer" ? "Diğer" : aile + " ailesi"));
+      if (aile) liste.append(el("h3", {}, aile === "Diğer" || aile === "Hazırlananlar" ? aile : aile + " ailesi"));
       liste.append(el("ul", {}, görünür.map(u => {
         const etkin = sekme === "kıyas" ? kıyas.has(u) : u === seçili;
         return el("li", {}, el("button", {
@@ -91,6 +100,12 @@ export function aç(kap, naz, arg) {
   }
 
   function makamÇiz() {
+    if (bekleyen) {
+      history.replaceState(null, "", "#/rehber/" + encodeURIComponent(bekleyen));
+      içerik.replaceChildren(el("header", { sınıf: "makam-baş" }, el("h2", {}, bekleyen)),
+        BEKLEYEN_NOT[bekleyen] ? el("p", {}, BEKLEYEN_NOT[bekleyen]) : "", el("p", { sınıf: "ipucu" }, HAZIRLANIYOR));
+      return;
+    }
     const isim = seçiliMakam();
     history.replaceState(null, "", "#/rehber/" + encodeURIComponent(isim));
     const b = makamBilgi(naz, isim), m = b.m;

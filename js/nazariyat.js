@@ -1,5 +1,6 @@
 export const MAKAM_ONCELIK = ["Saba", "Uşşak", "Rast", "Segah", "Hicaz"];
 export const AILE_ONCELIK = [...MAKAM_ONCELIK, "Hüseyni", "Kürdi", "Sultaniyegah"];
+export const HAZIRLANAN = ["Acem", "Arazbar", "Bayatiaraban", "Dilkeside", "Dügah", "Ferahnak", "Hisar", "Maye", "Revnaknüma", "Şehnaz", "Şevkefza", "Zinciran"];
 export const MESHUR_PERDELER = ["acem", "kürdi", "hicaz", "hisar", "zirgüle", "çargah", "segâh", "buselik",
   "evic", "neva", "hüseyni", "dügâh", "rast", "gerdaniye", "şehnaz", "mahur"];
 const TR_ALFABE = "abcçdefgğhıijklmnoöprsştuüvyzqwx";
@@ -94,7 +95,9 @@ export class Nazariyat {
   constructor({ perde, çeşni, dizi }) {
     this.perde = tabloOku(perde);
     this.çeşni = tabloOku(çeşni);
-    this.dizi = tabloOku(dizi);
+    const satırlar = tabloOku(dizi);
+    this.dizi = satırlar.filter(r => !HAZIRLANAN.includes(r.isim));
+    this.hazırlanan = satırlar.filter(r => HAZIRLANAN.includes(r.isim)).map(r => r.isim);
     this.komadanIsme = new Map();
     for (const r of this.perde) {
       try {

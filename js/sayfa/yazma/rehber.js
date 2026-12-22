@@ -4,7 +4,7 @@ import {
 } from "../../ortak.js";
 import { sıraÇal, sus, çalanıDinle } from "../../ses.js";
 import { tasfiye, çeşniYazısı, bulunmaEki, trSirala, MAKAM_ONCELIK } from "../../nazariyat.js";
-import { OKUYUŞ } from "../rehber.js";
+import { OKUYUŞ, BEKLEYEN_NOT, HAZIRLANIYOR } from "../rehber.js";
 
 const SEYİR = s => {
   const t = tasfiye(s || "");
@@ -42,7 +42,7 @@ export function perdeCetveli(naz, b) {
   return cetvelÇiz(noktalar, b.durakK);
 }
 
-export function fihristKur(naz, { seçili, seç, kıyas = null }) {
+export function fihristKur(naz, { seçili, seç, kıyas = null, bekleyenler = [] }) {
   const ara = el("input", { type: "search", placeholder: "Fihristte ara…", "aria-label": "Makam ara", sınıf: "arama" });
   let düzen = localStorage.getItem("makamlab.rehberDüzen") === "aile" ? "aile" : "alfabe";
   const düzenSeçici = el("select", { "aria-label": "Sırala" },
@@ -50,8 +50,9 @@ export function fihristKur(naz, { seçili, seç, kıyas = null }) {
   düzenSeçici.value = düzen;
   const liste = el("div", { sınıf: "fihrist-gövde" });
   const öbekler = () => {
-    if (düzen === "aile") return naz.gövdeAileleri();
-    const isimler = naz.dizi.map(r => r.isim);
+    const ek = kıyas?.() ? [] : bekleyenler;
+    if (düzen === "aile") return ek.length ? new Map([...naz.gövdeAileleri(), ["Hazırlananlar", trSirala(ek)]]) : naz.gövdeAileleri();
+    const isimler = [...naz.dizi.map(r => r.isim), ...ek];
     const m = new Map([["Başlıca makamlar", MAKAM_ONCELIK.filter(i => isimler.includes(i))]]);
     for (const i of trSirala(isimler)) {
       const h = büyük(i[0]);
@@ -70,11 +71,11 @@ export function fihristKur(naz, { seçili, seç, kıyas = null }) {
       if (!görünür.length) continue;
       const harf = baş.length === 1;
       liste.append(el("div", { sınıf: "fihrist-öbek" + (harf ? " harfli" : "") },
-        el("h3", {}, düzen === "aile" && baş !== "Diğer" ? baş + " ailesi" : baş),
+        el("h3", {}, düzen === "aile" && baş !== "Diğer" && baş !== "Hazırlananlar" ? baş + " ailesi" : baş),
         el("ul", {}, görünür.map(u => {
           const etkin = k ? k.has(u) : u === seçili();
           return el("li", {}, el("button", { sınıf: "fihrist-ad" + (etkin ? " etkin" : ""), "aria-pressed": String(etkin), onclick: () => seç(u) },
-            k ? (etkin ? "✓ " : "+ ") : "", u));
+            k ? (etkin ? "✓ " : "+ ") : "", u, bekleyenler.includes(u) ? el("small", { sınıf: "fihrist-şifre" }, "hazırlanıyor") : null));
         }))));
     }
     if (!liste.children.length) liste.append(el("p", { sınıf: "ipucu" }, "Eşleşen makam yok."));
@@ -85,6 +86,7 @@ export function fihristKur(naz, { seçili, seç, kıyas = null }) {
 }
 
 export function aç(kap, naz, arg) {
+  let bekleyen = naz.hazırlanan.includes(arg) ? arg : null;
   let sekme = sessionStorage.getItem("makamlab.rehberSekme") || "makam";
   if (arg.startsWith("karşılaştır")) {
     sekme = "kıyas";
@@ -94,11 +96,12 @@ export function aç(kap, naz, arg) {
     makamSeç(arg);
     sekme = "makam";
   }
+  if (bekleyen) sekme = "makam";
   if (!naz.dizi.some(r => r.isim === seçiliMakam())) makamSeç("Rast");
 
   const çekmeceKapat = () => { yan.classList.remove("açık"); perde.classList.remove("açık"); document.body.classList.remove("çekmece-açık"); };
   const çekmeceAç = () => { yan.classList.add("açık"); perde.classList.add("açık"); document.body.classList.add("çekmece-açık"); };
-  const fihrist = fihristKur(naz, { seçili: seçiliMakam, seç: u => seç(u), kıyas: () => (sekme === "kıyas" ? kıyasOku() : null) });
+  const fihrist = fihristKur(naz, { seçili: () => bekleyen ?? seçiliMakam(), bekleyenler: naz.hazırlanan, seç: u => seç(u), kıyas: () => (sekme === "kıyas" ? kıyasOku() : null) });
   const yan = el("aside", { sınıf: "yan fihrist", "aria-label": "Fihrist" },
     el("div", { sınıf: "çekmece-baş" }, el("span", {}, "Fihrist"),
       el("button", { sınıf: "çekmece-kapat", onclick: çekmeceKapat, "aria-label": "Kapat" }, "✕")),
@@ -116,7 +119,8 @@ export function aç(kap, naz, arg) {
       const l = kıyasOku();
       kıyasYaz(l.includes(u) ? l.filter(x => x !== u) : [...l, u]);
     } else {
-      makamSeç(u);
+      bekleyen = naz.hazırlanan.includes(u) ? u : null;
+      if (!bekleyen) makamSeç(u);
       çekmeceKapat();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -131,6 +135,13 @@ export function aç(kap, naz, arg) {
   }
 
   function makamÇiz() {
+    if (bekleyen) {
+      history.replaceState(null, "", "#/rehber/" + encodeURIComponent(bekleyen));
+      const n = BEKLEYEN_NOT[bekleyen];
+      içerik.replaceChildren(el("header", { sınıf: "serlevha" }, el("p", { sınıf: "serlevha-üst" }, "Makam"), el("h2", {}, bekleyen), tezhip()),
+        n ? el("p", { sınıf: "tarif" }, el("span", { sınıf: "ser-harf" }, n[0]), n.slice(1)) : "", el("p", { sınıf: "tarif-alt" }, HAZIRLANIYOR));
+      return;
+    }
     const isim = seçiliMakam();
     history.replaceState(null, "", "#/rehber/" + encodeURIComponent(isim));
     const b = makamBilgi(naz, isim), m = b.m;
@@ -243,7 +254,7 @@ export function aç(kap, naz, arg) {
     fihrist.çiz();
     açıcı.replaceChildren(sekme === "kıyas"
       ? el("span", {}, "Fihrist · makam ekle / çıkar")
-      : el("span", {}, el("small", {}, "Makam"), " ", el("b", {}, seçiliMakam())), el("span", { sınıf: "ok", "aria-hidden": "true" }, "▾"));
+      : el("span", {}, el("small", {}, "Makam"), " ", el("b", {}, bekleyen ?? seçiliMakam())), el("span", { sınıf: "ok", "aria-hidden": "true" }, "▾"));
     (sekme === "kıyas" ? kıyasÇiz : makamÇiz)();
   }
 

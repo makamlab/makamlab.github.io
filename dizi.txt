@@ -22,7 +22,7 @@ Sultaniyegah:buselik,5:hicaz,4+kürdi,4@5:yegah:kabanimhicaz:inici:neva::Buselik
 Kürdilihicazkar:kürdi,4:buselik,5:rast:acemaşiran:inici:gerdaniye::Kürdi
 Ferahnak:ferahnak,5:rast,4:ırak:acemaşiran:inici:evic::Diğer
 Şedaraban:hicaz,5:hicaz,4:yegah:kabanimhicaz:inici:neva::Hicaz
-Muhayyerkürdi:kürdi,4:rast,5:dügah:rast:inici:muhayyer::Hüseyni,Kürdi
+Muhayyerkürdi:kürdi,4:buselik,5:dügah:rast:inici:muhayyer::Hüseyni,Kürdi
 Neveser:nikriz,5:hicaz,4:rast:ırak:inici-çıkıcı:neva::Nikriz
 Zinciran:rast,5:uşşak,4:rast:ırak:inici:neva::Rast
 Neva:uşşak,4:rast,5:dügah:rast:inici-çıkıcı:neva::Uşşak
