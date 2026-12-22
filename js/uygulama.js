@@ -35,12 +35,13 @@ const SİMGELER = {
 };
 
 const BETA = (() => {
+  for (const a of ["beta", "tasarim", "tasarimSecici"]) localStorage.removeItem("makamlab." + a);
   const p = new URLSearchParams(location.search);
   if (p.has("beta")) {
-    if (p.get("beta") === "0") for (const a of ["beta", "tasarim", "tasarimSecici"]) localStorage.removeItem("makamlab." + a);
-    else localStorage.setItem("makamlab.beta", "1");
+    if (p.get("beta") === "0") for (const a of ["beta", "tasarim", "tasarimSecici"]) sessionStorage.removeItem("makamlab." + a);
+    else sessionStorage.setItem("makamlab.beta", "1");
   }
-  return localStorage.getItem("makamlab.beta") === "1";
+  return sessionStorage.getItem("makamlab.beta") === "1";
 })();
 const açık = k => SAYFALAR[k] && (BETA || !SAYFALAR[k].beta);
 
@@ -53,8 +54,8 @@ function tasarımKur() {
   const p = new URLSearchParams(location.search);
   if (p.has("tasarim")) {
     const t = p.get("tasarim");
-    if (t === "0") { localStorage.removeItem("makamlab.tasarim"); localStorage.setItem("makamlab.tasarimSecici", "0"); }
-    else { localStorage.removeItem("makamlab.tasarimSecici"); if (TASARIMLAR[t]) localStorage.setItem("makamlab.tasarim", t); }
+    if (t === "0") { sessionStorage.removeItem("makamlab.tasarim"); sessionStorage.setItem("makamlab.tasarimSecici", "0"); }
+    else { sessionStorage.removeItem("makamlab.tasarimSecici"); if (TASARIMLAR[t]) sessionStorage.setItem("makamlab.tasarim", t); }
   }
   const uygula = t => {
     if (!TASARIMLAR[t]) t = VARSAYILAN_TASARIM;
@@ -65,20 +66,20 @@ function tasarımKur() {
       if (yol) document.head.append(el("link", { rel: "stylesheet", id: "tasarım-stil", href: yol }));
     }
     document.documentElement.dataset.tasarim = t;
-    if (t === VARSAYILAN_TASARIM) localStorage.removeItem("makamlab.tasarim");
-    else localStorage.setItem("makamlab.tasarim", t);
+    if (t === VARSAYILAN_TASARIM) sessionStorage.removeItem("makamlab.tasarim");
+    else sessionStorage.setItem("makamlab.tasarim", t);
     seçici?.querySelectorAll("button").forEach(b => b.classList.toggle("seçili", b.dataset.t === t));
     if (naz) yönlen();
   };
   let seçici = null;
-  if (localStorage.getItem("makamlab.tasarimSecici") !== "0") {
+  if (sessionStorage.getItem("makamlab.tasarimSecici") !== "0") {
     seçici = el("div", { sınıf: "tasarım-seçici", role: "group", "aria-label": "Tasarım" },
       el("span", {}, "Tasarım"),
       Object.entries(TASARIMLAR).map(([t, a]) => el("button", { "data-t": t, onclick: () => uygula(t) }, a)),
-      el("button", { sınıf: "kapat", title: "Seçiciyi gizle", "aria-label": "Seçiciyi gizle", onclick: () => { localStorage.setItem("makamlab.tasarimSecici", "0"); seçici.remove(); } }, "✕"));
+      el("button", { sınıf: "kapat", title: "Seçiciyi gizle", "aria-label": "Seçiciyi gizle", onclick: () => { sessionStorage.setItem("makamlab.tasarimSecici", "0"); seçici.remove(); } }, "✕"));
     document.body.append(seçici);
   }
-  uygula(localStorage.getItem("makamlab.tasarim"));
+  uygula(sessionStorage.getItem("makamlab.tasarim"));
 }
 let naz = null, etkin = null;
 tasarımKur();

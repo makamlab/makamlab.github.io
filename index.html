@@ -21,8 +21,8 @@
   const s_ = new URLSearchParams(location.search), p = s_.get("tasarim");
   let t = p;
   try {
-    if (s_.has("beta") ? s_.get("beta") === "0" : localStorage.getItem("makamlab.beta") !== "1") return;
-    if (p === null) t = localStorage.getItem("makamlab.tasarim");
+    if (s_.has("beta") ? s_.get("beta") === "0" : sessionStorage.getItem("makamlab.beta") !== "1") return;
+    if (p === null) t = sessionStorage.getItem("makamlab.tasarim");
   } catch { return; }
   if (!["klasik", "sade", "panel", "cetvel", "mesk"].includes(t)) return;
   document.documentElement.dataset.tasarim = t;
