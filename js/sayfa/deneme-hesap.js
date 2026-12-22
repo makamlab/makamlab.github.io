@@ -12,7 +12,7 @@ const seyirSadeleş = s => (/inici/.test(s) && /çıkıcı/.test(s) ? "inici-ç�
 
 export function seyirYolu(s, g) {
   const ara = (a, b) => (a <= b ? [...Array(b - a + 1)].map((_, i) => a + i) : [...Array(a - b + 1)].map((_, i) => a - i));
-  if (s === "inici") return [...ara(N - 1, g), "dur", ...ara(g, 0)];
+  if (s === "inici") return [...ara(N - 1, g), "dur", ...ara(g, -1), 0];
   if (s === "çıkıcı") return [...ara(0, g), "dur", ...ara(g, N - 1), ...ara(N - 2, 0)];
   const alt = Math.max(0, g - 2);
   return [...ara(g, alt), ...ara(alt + 1, N - 1), ...ara(N - 2, g), "dur", ...ara(g, 0)];

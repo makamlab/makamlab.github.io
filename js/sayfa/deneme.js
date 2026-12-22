@@ -21,7 +21,7 @@ const ARALIK = {
 const SEYİR_İZAHI = {
   "çıkıcı": "Ezgi durak civarından başlar, güçlüye doğru tırmanır, sonunda durağa döner.",
   "inici-çıkıcı": "Ezgi ortadan, güçlü civarından başlar; iki yana açılır, sonunda durağa iner.",
-  "inici": "Ezgi yukarıdan, tiz durak civarından başlar; güçlüde soluklanıp durağa iner.",
+  "inici": "Ezgi yukarıdan, tiz durak civarından başlar; güçlüde soluklanıp durağa iner, yedene değip durakta kalır.",
 };
 const DERECE = ["Durak", "2. derece", "3. derece", "4. derece", "5. derece", "6. derece", "7. derece", "Tiz durak"];
 
@@ -49,7 +49,7 @@ function biçimYükle() {
 
 function seyirResmi(s, g) {
   const yol = seyirYolu(s, g).filter(x => x !== "dur"), n = yol.length - 1;
-  const x = i => 3 + (i / n) * 58, y = k => 21 - (k / 7) * 18;
+  const x = i => 3 + (i / n) * 58, y = k => 18.5 - (k / 7) * 15.5;
   const gi = yol.lastIndexOf(g);
   const kap = el("span", { sınıf: "dn-seyir-resim", "aria-hidden": "true" });
   kap.innerHTML = `<svg viewBox="0 0 64 24" width="64" height="24"><polyline points="${yol.map((k, i) => x(i).toFixed(1) + "," + y(k).toFixed(1)).join(" ")}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(gi)}" cy="${y(g)}" r="3" class="g"/><circle cx="${x(n)}" cy="${y(0)}" r="3" class="d"/></svg>`;
@@ -61,7 +61,7 @@ export function aç(kap, naz, arg) {
   let h = H.çöz(arg);
   let dokun = { tür: "genel" }, tutulan = null, sonAd = null, yankı = null;
   const geçmiş = [], ileri = [];
-  const kP = i => h.d + h.r[i];
+  const kP = i => h.d + (i < 0 ? h.y : h.r[i]);
   const perde = i => H.perdeYaz(kP(i));
   const rolü = i => (i === 0 ? "durak" : i === h.g ? "güçlü" : i === N - 1 ? "durak tiz" : "");
 
