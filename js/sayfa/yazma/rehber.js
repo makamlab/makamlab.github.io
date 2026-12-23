@@ -5,6 +5,7 @@ import { çalTuşu,
 import { sıraÇal, çalanıDinle } from "../../ses.js";
 import { tasfiye, çeşniYazısı, bulunmaEki, trSirala, MAKAM_ONCELIK } from "../../nazariyat.js";
 import { notÇiz, makamTürü, metinÇiz, BEKLEYEN_NOT, HAZIRLANIYOR } from "../rehber.js";
+import { denemeHesabı } from "../deneme-hesap.js";
 
 const SEYİR = s => {
   const t = tasfiye(s || "");
@@ -174,6 +175,7 @@ export function aç(kap, naz, arg) {
       çalTuşu("seyir", a => sıraÇal(seyirNotaları(naz, b, "seyir"), a), "Seyri dinle", { sınıf: "birincil" }),
       çalTuşu("çık", a => sıraÇal(seyirNotaları(naz, b, "çık"), a), "Çıkış"),
       çalTuşu("in", a => sıraÇal(seyirNotaları(naz, b, "in"), a), "İniş"),
+      denemeHesabı(naz).makamBul(isim) ? el("a", { href: "#/tezgah/" + encodeURIComponent(isim) }, "Tezgâh'ta dene ›") : null,
       el("a", { href: "#/klavye/" + encodeURIComponent(isim) }, "Klavyede çal ›"));
 
     const son = m.perdeler.length - 1;

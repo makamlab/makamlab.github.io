@@ -4,6 +4,7 @@ import {
 } from "../ortak.js";
 import { sıraÇal, çalanıDinle } from "../ses.js";
 import { tasfiye, çeşniYazısı, bulunmaEki, trSirala } from "../nazariyat.js";
+import { denemeHesabı } from "./deneme-hesap.js";
 
 export const MAKAM_NOTU = {
   Çargah: { tür: "basit", mana: "Adı Farsça “dördüncü yer” demektir.", kullanım: "Halk mûsikisinde kullanılır, klasik mûsikide pek kullanılmaz. Dinî mûsikide [Çârgâh] denen dizi, {çârgâh}ta [Zirgüleli Hicaz]'dır.", geçki: "{çârgâh} üstünde <Hicaz> göstermek âdettir." },
@@ -242,6 +243,7 @@ export function aç(kap, naz, arg) {
       çalTuşu("seyir", a => sıraÇal(seyirNotaları(naz, b, "seyir"), a), "Seyri çal", { sınıf: "birincil" }),
       çalTuşu("çık", a => sıraÇal(seyirNotaları(naz, b, "çık"), a), "Çıkış"),
       çalTuşu("in", a => sıraÇal(seyirNotaları(naz, b, "in"), a), "İniş"),
+      denemeHesabı(naz).makamBul(isim) ? el("a", { sınıf: "düğme", href: "#/tezgah/" + encodeURIComponent(isim) }, "Tezgâh'ta dene") : null,
       el("a", { sınıf: "düğme", href: "#/klavye/" + encodeURIComponent(isim) }, "⌨ Klavyede çal"));
 
     const merdiven = merdivenÇiz(naz, b);
