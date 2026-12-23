@@ -72,6 +72,7 @@ göçürülmesiyle elde edilmiş". Acem'in gövdesi çârgâhtır: "acem perdesi
 | Hicazkâr | şed | rastta hicaz beşlisi + nevâda hicaz dörtlüsü | gerdâniye, nevâ | inici | Zirgüleli Hicaz'ın rastta şeddi | — | hicazkar |
 | Sûzidil | şed | hüseynî aşiranda hicaz beşlisi + bûselikte hicaz | hüseynî | inici | Hisarbûselik | Hisarbûselik, zirgüleli hümâyun | suzidil |
 | Eviç | birleşik | ırakta eksik segâh + dügâhta uşşak + nevâda rast + eviçte eksik segâh | eviç, dügâh | inici | Irak'ın inici şekli | nevâ, nîm hicazda hicaz | evic |
+| Dilkeşhâverân | birleşik | dügâhta Hüseynî dizisi + ırakta segâh dörtlüsü | hüseynî, dügâh | inici | Hüseynî gövdesi, Irak kararı | nevâ, çârgâh, segâh, dügâh | dilkes-haveran |
 | Bestenigâr | birleşik | Sabâ dizisi + ırakta segâh dörtlüsü | çârgâh (segâh) | inici-çıkıcı | Sabâ + Irak | — | bestenigar |
 | Gülizâr | basit ve birleşik | dügâhta hüseynî beşlisi + hüseynîde uşşak | hüseynî | inici | Hüseynî'ye yakın, Muhayyer'den güçlüde ayrışır | Karcığar, Sûzinâk | gulizar |
 | Hisar | — | hüseynîde zirgüleli hicaz + dügâhta Hüseynî dizisi | hüseynî | inici-çıkıcı | Hüseynî gövdesi | uşşak, kürdî, rast, bûselik, pençgâh | hisar--musiki |
