@@ -4,7 +4,7 @@ import {
 } from "../../ortak.js";
 import { sıraÇal, sus, çalanıDinle } from "../../ses.js";
 import { tasfiye, çeşniYazısı, bulunmaEki, trSirala, MAKAM_ONCELIK } from "../../nazariyat.js";
-import { notÇiz, BEKLEYEN_NOT, HAZIRLANIYOR } from "../rehber.js";
+import { notÇiz, metinÇiz, BEKLEYEN_NOT, HAZIRLANIYOR } from "../rehber.js";
 
 const SEYİR = s => {
   const t = tasfiye(s || "");
@@ -139,7 +139,7 @@ export function aç(kap, naz, arg) {
       history.replaceState(null, "", "#/rehber/" + encodeURIComponent(bekleyen));
       const n = BEKLEYEN_NOT[bekleyen];
       içerik.replaceChildren(el("header", { sınıf: "serlevha" }, el("p", { sınıf: "serlevha-üst" }, "Makam"), el("h2", {}, bekleyen), tezhip()),
-        n ? el("p", { sınıf: "tarif" }, el("span", { sınıf: "ser-harf" }, n[0]), n.slice(1)) : "", notÇiz(bekleyen) ?? "", el("p", { sınıf: "tarif-alt" }, HAZIRLANIYOR));
+        n ? el("p", { sınıf: "tarif" }, metinÇiz(naz, n, { kendi: bekleyen, serHarf: true })) : "", notÇiz(naz, bekleyen) ?? "", el("p", { sınıf: "tarif-alt" }, HAZIRLANIYOR));
       return;
     }
     const isim = seçiliMakam();
@@ -204,7 +204,7 @@ export function aç(kap, naz, arg) {
 
     içerik.replaceChildren(el("div", { sınıf: "sayfa-düzen" },
       el("div", { sınıf: "ana-metin" },
-        serlevha, tarif, notÇiz(isim), amel,
+        serlevha, tarif, notÇiz(naz, isim), amel,
         el("h3", { sınıf: "bölüm-başı" }, "Perde cetveli"), perdeCetveli(naz, b),
         el("p", { sınıf: "lejant-yazı" }, rub("durak", "durak"), " · ", rub("güçlü", "güçlü"), " · ", rub("yeden", "yeden"),
           b.ayrık.length ? [" · ", el("span", { sınıf: "rubrik alternatif" }, "alternatif"), " (ikinci çeşniden: ", b.ayrık.map(p => perdeAdı(naz, p)).join(", "), ")"] : "",

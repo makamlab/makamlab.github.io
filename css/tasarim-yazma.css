@@ -2,6 +2,7 @@
   --zemin: #f1e7d3; --kart: #f8f1e2; --çizgi: #d8c6a0; --çizgi-koyu: #b59a62;
   --yazı: #2b1d12; --soluk: #7a6448; --vurgu: #8c2f1b; --vurgu-açık: #ecdcc0; --vurgu-yazı: #fbf4e6;
   --lacivert: #1f3a5f; --altın: #a8823a;
+  --ad-makam: #8c2f1b; --ad-çeşni: #1f3a5f; --ad-perde: #7a5a12;
   --durak: #1f3a5f; --güçlü: #b5541c; --yeden: #3f6b3a; --alternatif: #6b4a8a;
   --gölge: none;
   --yarıçap: 2px;
@@ -13,6 +14,7 @@
     --zemin: #1b1510; --kart: #231b14; --çizgi: #3e3122; --çizgi-koyu: #6b5534;
     --yazı: #eadcc0; --soluk: #b09a78; --vurgu: #e08a62; --vurgu-açık: #3a2618; --vurgu-yazı: #1b1510;
     --lacivert: #9db8e0; --altın: #c9a45a;
+    --ad-makam: #e08a62; --ad-çeşni: #9db8e0; --ad-perde: #d3b06a;
     --durak: #9db8e0; --güçlü: #e7a15f; --yeden: #9cc58f; --alternatif: #c3a3e3;
   }
 }

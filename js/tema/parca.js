@@ -3,7 +3,7 @@ import {
 } from "../ortak.js";
 import { sıraÇal, sus, çalanıDinle } from "../ses.js";
 import { KOMA, bulunmaEki, tasfiye } from "../nazariyat.js";
-import { MAKAM_NOTU } from "../sayfa/rehber.js";
+import { MAKAM_NOTU, metinÇiz } from "../sayfa/rehber.js";
 import * as klasikKlavye from "../sayfa/klavye.js";
 import * as klasikKulak from "../sayfa/kulak.js";
 import { çeşniAdı } from "./hesap.js";
@@ -92,7 +92,7 @@ export function künyeÇiz(naz, isim, git) {
     öğe("Durak", m.durak, "durak"), öğe("Güçlü", m.güçlü, "güçlü"), öğe("Yeden", m.yeden, "yeden"),
     öğe("Tiz durak", m.tiz || perdeAdı(naz, m.perdeler[m.perdeler.length - 1])), öğe("Seyir", m.seyir),
     öğe("Aile", m.aile ? m.aile.split(",").map(a => a.trim()).join(", ") : null),
-    öğe("Kullanım", MAKAM_NOTU[isim]?.kullanım),
+    öğe("Kullanım", metinÇiz(naz, MAKAM_NOTU[isim]?.kullanım, { kendi: isim })),
     öğe("Perdece ikizi", ikiz.length ? virgüllü(ikiz.map(i => el("button", { sınıf: "metin-düğme", onclick: () => git(i) }, i))) : null),
     öğe("Alternatif perde", b.ayrık.length ? b.ayrık.map(p => perdeAdı(naz, p)).join(", ") : null, "alternatif"));
 }

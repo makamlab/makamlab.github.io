@@ -474,4 +474,11 @@ a.çeşni-bağ { color: var(--vurgu); text-decoration: underline dotted; text-un
 .makam-notu > div { display: grid; grid-template-columns: 8.5rem 1fr; gap: .8rem; }
 .makam-notu dt { font-weight: 600; }
 .makam-notu dd { margin: 0; }
+.ad { color: var(--ad-renk); text-decoration: none; }
+a.ad { border-bottom: 1px dotted color-mix(in srgb, var(--ad-renk) 60%, transparent); }
+a.ad:hover { border-bottom-style: solid; }
+.ad-makam { --ad-renk: var(--ad-makam, var(--vurgu)); text-transform: uppercase; font-size: .84em; letter-spacing: .05em; }
+.ad-çeşni { --ad-renk: var(--ad-çeşni, var(--durak)); }
+.ad-perde { --ad-renk: var(--ad-perde, var(--yeden)); font-style: italic; }
+.ad .ser-harf { font-style: normal; }
 @media (max-width: 560px) { .makam-notu > div { grid-template-columns: 1fr; gap: 0; } }

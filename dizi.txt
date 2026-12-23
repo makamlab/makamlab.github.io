@@ -43,6 +43,7 @@ Revnaknüma:hicaz,4:segah,5:ırak:acemaşiran:inici:neva:evic:Segah
 Isfahan:uşşak,4:buselik,5:dügah:rast:inici-çıkıcı:neva::Uşşak
 Tahir:uşşak,4:rast,5:dügah:rast:inici:muhayyer::Uşşak
 Irak:irak,4:uşşak,4@3+rast,5@6:ırak:acemaşiran:çıkıcı:dügah:evic:Segah
+Dilkeşhaveran:irak,4:hüseyni,5@3+uşşak,4@7:ırak:acemaşiran:inici:hüseyni:evic:Hüseyni,Segah
 Pençgah:rast,5:rast,4+buselik,4@5:rast:ırak:inici-çıkıcı:neva::Rast
 Şehnaz:hicaz,5:hicaz,4:dügah:nim zirgüle:inici:muhayyer::Hicaz
 Şevkefza:nikriz,5:hicaz,4:acemaşiran:hüseyni aşiran:inici:gerdaniye::Nikriz
