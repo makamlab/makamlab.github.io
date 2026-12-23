@@ -356,5 +356,5 @@ thead th { font-variant: small-caps; text-transform: none; letter-spacing: .06em
   #gezinti .kısa { display: inline; }
 }
 @media (min-width: 701px) { .baş:has(.beta-im) .ses-ayar { position: static; } .baş:has(.beta-im) #gezinti { flex-wrap: wrap; } }
-.makam-notu { border-block: 1px solid var(--altın); padding: .7rem 0; line-height: 1.55; }
-.makam-notu dt { font-style: italic; font-weight: 400; color: var(--soluk); }
+.makam-notu { font-size: 1.12rem; line-height: 1.75; text-align: justify; hyphens: auto; margin: 0 0 1.4rem; }
+@media (max-width: 700px) { .makam-notu { font-size: 1.04rem; text-align: left; } }

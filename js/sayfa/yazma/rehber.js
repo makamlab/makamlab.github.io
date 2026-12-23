@@ -4,7 +4,7 @@ import { çalTuşu,
 } from "../../ortak.js";
 import { sıraÇal, çalanıDinle } from "../../ses.js";
 import { tasfiye, çeşniYazısı, bulunmaEki, trSirala, MAKAM_ONCELIK } from "../../nazariyat.js";
-import { notÇiz, metinÇiz, BEKLEYEN_NOT, HAZIRLANIYOR } from "../rehber.js";
+import { notÇiz, makamTürü, metinÇiz, BEKLEYEN_NOT, HAZIRLANIYOR } from "../rehber.js";
 
 const SEYİR = s => {
   const t = tasfiye(s || "");
@@ -167,10 +167,8 @@ export function aç(kap, naz, arg) {
 
     const tarif = el("p", { sınıf: "tarif" },
       el("span", { sınıf: "ser-harf" }, isim[0]), isim.slice(1), ", ", rub(m.durak, "durak"), " perdesinde karar kılan",
-      seyir ? [" ", el("em", {}, seyir), " seyirli"] : "", " bir makamdır. Dizisi iki çeşniden kurulur: alt çeşni ",
-      ...çeşniCümlesi("alt"), "; üst çeşni ", ...çeşniCümlesi("üst"), ". ",
-      m.güçlü ? ["Güçlüsü ", rub(m.güçlü, "güçlü"), " perdesidir", m.yeden ? ["; yedeni ", rub(m.yeden, "yeden"), "."] : "."] : "",
-      " Tiz durağı ", el("span", { sınıf: "perde-adı" }, tiz), ".");
+      seyir ? [" ", el("em", {}, seyir), " seyirli"] : "", makamTürü(isim) ? `${seyir ? "," : ""} ${makamTürü(isim)}` : "", " bir makamdır. Dizisi iki çeşniden kurulur: alt çeşni ",
+      ...çeşniCümlesi("alt"), "; üst çeşni ", ...çeşniCümlesi("üst"), ".");
 
     const amel = el("div", { sınıf: "amel" },
       çalTuşu("seyir", a => sıraÇal(seyirNotaları(naz, b, "seyir"), a), "Seyri dinle", { sınıf: "birincil" }),
@@ -203,10 +201,10 @@ export function aç(kap, naz, arg) {
 
     içerik.replaceChildren(el("div", { sınıf: "sayfa-düzen" },
       el("div", { sınıf: "ana-metin" },
-        serlevha, tarif, notÇiz(naz, isim), amel,
+        serlevha, tarif, notÇiz(naz, isim, { türlü: false }), amel,
         el("h3", { sınıf: "bölüm-başı" }, "Perde cetveli"), perdeCetveli(naz, b),
         el("p", { sınıf: "lejant-yazı" }, rub("durak", "durak"), " · ", rub("güçlü", "güçlü"), " · ", rub("yeden", "yeden"),
-          b.ayrık.length ? [" · ", el("span", { sınıf: "rubrik alternatif" }, "alternatif"), " (ikinci çeşniden: ", b.ayrık.map(p => perdeAdı(naz, p)).join(", "), ")"] : "",
+          b.ayrık.length ? [" · ", el("span", { sınıf: "rubrik alternatif" }, "çeşni değişince basılan"), " (", b.ayrık.map(p => perdeAdı(naz, p)).join(", "), ")"] : "",
           ". Perdeler koma oranında dizilmiştir; basınca çalar."),
         el("details", { sınıf: "tablo-ayrıntı" }, el("summary", {}, "Perde tablosu"), el("div", { sınıf: "tablo-kap" }, tablo))),
       hâşiye));
