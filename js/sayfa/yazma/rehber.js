@@ -139,7 +139,7 @@ export function aç(kap, naz, arg) {
       history.replaceState(null, "", "#/rehber/" + encodeURIComponent(bekleyen));
       const n = BEKLEYEN_NOT[bekleyen];
       içerik.replaceChildren(el("header", { sınıf: "serlevha" }, el("p", { sınıf: "serlevha-üst" }, "Makam"), el("h2", {}, bekleyen), tezhip()),
-        n ? el("p", { sınıf: "tarif" }, el("span", { sınıf: "ser-harf" }, n[0]), n.slice(1)) : "", el("p", { sınıf: "tarif-alt" }, HAZIRLANIYOR));
+        n ? el("p", { sınıf: "tarif" }, el("span", { sınıf: "ser-harf" }, n[0]), n.slice(1)) : "", notÇiz(bekleyen) ?? "", el("p", { sınıf: "tarif-alt" }, HAZIRLANIYOR));
       return;
     }
     const isim = seçiliMakam();

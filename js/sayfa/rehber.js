@@ -25,32 +25,42 @@ export const MAKAM_NOTU = {
   Suzinak: { tasnif: "Basit", kullanım: "İlahi.", geçki: "Çârgâhta Nikriz, segâhta Hüzzam çeşnisiyle asma karar. Dügâhta kalınırsa Karcığar'a, üst çeşni değişirse Rast'a geçilir." },
   Bayati: { tasnif: "Uşşak'la aynı dizi, seyirde ayrılır", kullanım: "İlahi, Mevlevî âyini.", duygu: "Uşşak'tan daha berrak ve renkli.", geçki: "En çok Karcığar. Meyanda Acem, Karcığar, Gerdâniye yahut Muhayyer." },
   Isfahan: { tasnif: "TDV'ye göre iki çeşit: basit ve mürekkeb", kullanım: "Enderun usulü teravih ilahileri.", duygu: "Tasavvufî, lirik.", geçki: "Segâhta sık kalınır. Mürekkebinde dügâhta ara ara Rast dörtlüsü yapılır." },
-  Tahir: { tasnif: "TDV'ye göre basit (Nevâ'nın inici şekli)", geçki: "Muhayyerde Uşşak, nevâda Rast çeşnisiyle kalışlar. Muhayyer makamına benzemesin diye hüseynîde kalınmaz." },
+  Tahir: { tasnif: "TDV'ye göre basit (Nevâ'nın inici şekli)", kullanım: "Çoğu türkü.", geçki: "Muhayyerde Uşşak, nevâda Rast çeşnisiyle kalışlar. Muhayyer makamına benzemesin diye hüseynîde kalınmaz." },
   Muhayyer: { tasnif: "TDV'ye göre basit (Hüseynî'nin inici şekli)", kullanım: "İlahi.", geçki: "Muhayyerde ve hüseynîde Uşşak çeşnisiyle kalışlar." },
   Gülizar: { tasnif: "TDV'ye göre iki çeşit: basit (Hüseynî'nin inici şekli) ve mürekkeb", kullanım: "Halk mûsikisi ve ilahi.", geçki: "Mürekkebinde sona doğru Karcığar." },
-  Sultaniyegah: { tasnif: "Şed (Bûselik'in yegâha göçürülmüş inici şekli)", geçki: "Rastta küçük bir Nihavend geçkisi." },
-  Mahur: { tasnif: "Şed (Çârgâh'ın rasta göçürülmüş inici şekli). TDV'ye göre büyük eserlerde mürekkebdir", geçki: "Büyük eserlerde Rast, Hüseynî ve Bayâtî." },
-  Hicazkar: { tasnif: "Şed (Zirgüleli Hicaz'ın rasta göçürülmüş inici şekli)", geçki: "Çârgâhta Nikriz, segâhta Hüzzam çeşnisiyle asma karar. Acem perdesi kullanılırsa çârgâhta Bûselik." },
-  Kürdilihicazkar: { tasnif: "Arel'e göre şed (Kürdî'nin rasta göçürülmüş inici şekli). TDV'ye göre hem şed hem mürekkeb kullanılır", geçki: "Mürekkeb şekillerinde Hicazkâr yahut Arazbâr'dan sonra rastta Kürdî ile karar." },
+  Sultaniyegah: { tasnif: "Şed (Bûselik'in yegâha göçürülmüş inici şekli)", kullanım: "Çoğu şarkı.", geçki: "Rastta küçük bir Nihavend geçkisi." },
+  Mahur: { tasnif: "Şed (Çârgâh'ın rasta göçürülmüş inici şekli). TDV'ye göre büyük eserlerde mürekkebdir", kullanım: "Çoğu şarkı.", geçki: "Büyük eserlerde Rast, Hüseynî ve Bayâtî." },
+  Hicazkar: { tasnif: "Şed (Zirgüleli Hicaz'ın rasta göçürülmüş inici şekli)", kullanım: "Çoğu şarkı; köçekçe de vardır.", geçki: "Çârgâhta Nikriz, segâhta Hüzzam çeşnisiyle asma karar. Acem perdesi kullanılırsa çârgâhta Bûselik." },
+  Kürdilihicazkar: { tasnif: "Arel'e göre şed (Kürdî'nin rasta göçürülmüş inici şekli). TDV'ye göre hem şed hem mürekkeb kullanılır", kullanım: "Çoğu şarkı.", geçki: "Mürekkeb şekillerinde Hicazkâr yahut Arazbâr'dan sonra rastta Kürdî ile karar." },
   Şedaraban: { tasnif: "Arel'e göre şed (Zirgüleli Hicaz'ın yegâha göçürülmüşü). TDV'ye göre klasik eserlerde mürekkebdir", geçki: "Rastta Neveser." },
-  Suzidil: { tasnif: "Şed (Zirgüleli Hicaz'ın hüseynî aşirana göçürülmüşü). TDV'ye göre tizde Hümâyun dizisiyle genişlerse mürekkeb olur" },
+  Suzidil: { tasnif: "Şed (Zirgüleli Hicaz'ın hüseynî aşirana göçürülmüşü). TDV'ye göre tizde Hümâyun dizisiyle genişlerse mürekkeb olur", kullanım: "Çoğu şarkı." },
   Evcara: { tasnif: "Arel'e göre şed (Zirgüleli Hicaz'ın ırağa göçürülmüşü). TDV mürekkeb saymayı daha uygun bulur", geçki: "Eviçte Segâh ve Müstear çeşnileri." },
   Müstear: { tasnif: "Mürekkeb", geçki: "Segâh seyrine ara ara Müstear çeşnisi katılır." },
   Hüzzam: { tasnif: "Mürekkeb", kullanım: "İlahi, Mevlevî âyini (Dede Efendi).", geçki: "Rastta kalınırsa Sûzinâk, dügâhta kalınırsa Karcığar." },
-  Nikriz: { tasnif: "Mürekkeb", duygu: "Yiğitlik, kahramanlık.", geçki: "Hicaz, Uzzâl ve Hümâyun. Rast ve Uşşak'a da kolayca geçilir." },
+  Nikriz: { tasnif: "Mürekkeb", kullanım: "Türkü, zeybek, şarkı.", duygu: "Yiğitlik, kahramanlık.", geçki: "Hicaz, Uzzâl ve Hümâyun. Rast ve Uşşak'a da kolayca geçilir." },
   Neveser: { tasnif: "Mürekkeb", geçki: "Pestte yegâhta Şedaraban, tizde nevâda Hümâyun dizisiyle genişler." },
   Eviç: { tasnif: "Mürekkeb. Ezgi'ye göre Segâh'ın şeddi", kullanım: "Kıraat, ramazan ilahisi, Enderun usulü teravih.", geçki: "Dügâhta Uşşak kalışı belirgindir. Nevâda Rast ve Bûselik çeşnisiyle de kalınır." },
   Irak: { tasnif: "Mürekkeb. Ezgi'ye göre Segâh'ın şeddi", kullanım: "Ramazan gecelerinin temcidi. İlahi.", duygu: "Ağırbaşlı, dinî.", geçki: "Daha çok pestte gezinir. Nevâda Bûselik, segâhta Segâh, dügâhta Hicaz çeşnisiyle asma karar." },
   Bestenigar: { tasnif: "Mürekkeb", kullanım: "Mevlevî âyini (Dede Efendi). Şarkıda çok yaygın.", geçki: "Sabâ'dan sonra ırakta Segâh dörtlüsüyle karar." },
-  Muhayyerkürdi: { tasnif: "TDV'ye göre mürekkeb; bugün çoğu zaman yalnız inici Kürdî dizisi olarak kullanılır", geçki: "Mürekkebinde Muhayyer'den sonra dügâhta Kürdî ile karar." },
-  Gerdaniye: { tasnif: "Mürekkeb", geçki: "Gerdâniyeden inen Rast, ardından dügâhta Hüseynî." },
+  Muhayyerkürdi: { tasnif: "TDV'ye göre mürekkeb; bugün çoğu zaman yalnız inici Kürdî dizisi olarak kullanılır", kullanım: "Çoğu şarkı; türkü de vardır.", geçki: "Mürekkebinde Muhayyer'den sonra dügâhta Kürdî ile karar." },
+  Gerdaniye: { tasnif: "Mürekkeb", kullanım: "Çoğu türkü.", geçki: "Gerdâniyeden inen Rast, ardından dügâhta Hüseynî." },
   Pençgah: { tasnif: "Mürekkeb", kullanım: "Az kullanılmıştır. En eski Mevlevî âyinlerinden biri bu makamdadır.", geçki: "Isfahan, Bayâtî, Nevâ ve Rast karışık kullanılır, Rast'la karar verilir." },
   Sazkar: { tasnif: "Mürekkeb", geçki: "Rast seyri içinde segâhta Segâh, dügâhta Uşşak çeşnisiyle sık kalışlar." },
   Rehavi: { tasnif: "Mürekkeb. Basit denen çeşidi, TDV'ye göre Rast'tan ibarettir", geçki: "Rast ile Bayâtî birlikte kullanılır. Karara giderken yegâha inmek âdettir." },
   Zavil: { tasnif: "Mürekkeb", geçki: "Mahur'la başlar, ortada ve sonda Nikriz'e geçer." },
-  Yegah: { tasnif: "Mürekkeb", geçki: "Nevâ'dan sonra yegâhta Rast ile karar." },
-  Nişaburek: { tasnif: "Mürekkeb; şed sayanlar da vardır", geçki: "En mühim asma kararı nîm hicazda. Bûselikte Nişâbur, hüseynîde Rast çeşnisiyle de kalınır." },
+  Yegah: { tasnif: "Mürekkeb", kullanım: "Çoğu şarkı.", geçki: "Nevâ'dan sonra yegâhta Rast ile karar." },
+  Nişaburek: { tasnif: "Mürekkeb; şed sayanlar da vardır", kullanım: "Çoğu şarkı.", geçki: "En mühim asma kararı nîm hicazda. Bûselikte Nişâbur, hüseynîde Rast çeşnisiyle de kalınır." },
   Ferahfeza: { tasnif: "Mürekkeb", kullanım: "Mevlevî âyini (Dede Efendi).", geçki: "Acemaşîran'dan sonra yegâhta Bûselik ile karar. Nevâda Bûselik kalışı belirgindir." },
+  Acem: { tasnif: "Mürekkeb", kullanım: "İlahi.", geçki: "Güçlüleri acem ve nevâdır." },
+  Arazbar: { tasnif: "Mürekkeb", geçki: "Güçlüleri gerdâniye ve çârgâhtır. Karcığarlı karar geçki değil, makamın aslındandır." },
+  Bayatiaraban: { tasnif: "Mürekkeb", duygu: "Karcığar'dan daha parlak ve neşeli.", geçki: "Meyanda Muhayyer, Acem, Arazbâr yahut tiz durakta Sabâ." },
+  Dilkeside: { kullanım: "Mevlevî âyini (Ahmet Avni Konuk)." },
+  Dügah: { tasnif: "Mürekkeb", kullanım: "Tevşih, ilahi (Dede Efendi).", geçki: "Güçlüsü çârgâhtır. Sabâ'dan Zirgüleli Hicaz'a geçilirken dügâhta kalınır." },
+  Ferahnak: { tasnif: "Mürekkeb", kullanım: "Mevlevî âyini (Rifat Bey), ilahi, şarkı.", geçki: "Nevâda Rast çeşnisiyle yarım karar. Hüseynîde Bûselik, nîm hicazda Hicaz, segâhta Ferahnâk, dügâhta ve yegâhta Rast çeşnisiyle kalışlar." },
+  Hisar: { tasnif: "Mürekkeb", kullanım: "İlahi (Dede Efendi). Klasik beste ve semâi.", geçki: "Hüseynîde Zirgüleli Hicaz çeşnisiyle yarım karar. Sonra Hüseynî'nin kalışları: nevâda Rast ve Bûselik, çârgâhta Çârgâh, segâhta Segâh." },
+  Maye: { tasnif: "Mürekkeb", kullanım: "Çok az kullanılmıştır. Mevlevî âyini (Zekâi Dede).", geçki: "Nevâda yarım karar. Bugün Rast, Uşşak, Segâh, Mâhur ve Bayâtî içinde kısa geçki olarak yaşar." },
+  Şehnaz: { tasnif: "Mürekkeb", kullanım: "Şarkı, tevşih, ilahi.", geçki: "Muhayyerde Bûselik çeşnisiyle yarım karar, hüseynîde Hicaz çeşnisiyle kalış. Nevâda Nikriz, Bûselik ve Rast, rastta Nikriz çeşnisiyle de kalınır." },
+  Şevkefza: { tasnif: "Mürekkeb", geçki: "Gerdâniyede Hicaz çeşnisiyle yarım karar, çârgâhta Zirgüleli Hicaz çeşnisiyle kalış. Acemde ve kürdîde Nikriz çeşnisi de gösterilir." },
 };
 export const notÇiz = isim => {
   const n = MAKAM_NOTU[isim];
@@ -59,7 +69,18 @@ export const notÇiz = isim => {
 };
 
 export const BEKLEYEN_NOT = {
-  Arazbar: "Mürekkeb makamdır. Çârgâhta Rast beşlisiyle başlar, Karcığar gibi inip dügâhta karar verir. Güçlüleri gerdâniye ve çârgâh, seyri inicidir.",
+  Acem: "Acem perdesindeki Çârgâh beşlisiyle başlar, Bayâtî seyriyle inip dügâhta karar verir. Seyri inicidir.",
+  Arazbar: "Çârgâhta Rast beşlisiyle başlar, Karcığar gibi inip dügâhta karar verir. Seyri inicidir.",
+  Bayatiaraban: "Araban dizisiyle, nevâdaki Hicaz'la başlar, Bayâtî çeşnisiyle dügâhta karar verir. Seyri inicidir.",
+  Dilkeside: "Ahmet Avni Konuk'un icat ettiği makamdır, yegâhta karar verir. Tarifini veren bir nazariyat kaynağına henüz rastlanmadı.",
+  Dügah: "Sabâ'ya Zirgüleli Hicaz'ın pest tarafı karışır, karar dügâhta mutlaka Zirgüleli Hicaz'la verilir. Rauf Yektâ'ya göre ise Sabâ'dan sonra dügâhta Segâh yapmaktır. Seyri inicidir.",
+  Ferahnak: "Nevâda Rast, nîm hicazda Hicaz, segâhta Ferahnâk, dügâhta Rast çeşnilerinden inip ırakta Ferahnâk beşlisiyle karar verir. Seyri inicidir.",
+  Hisar: "Hüseynîdeki Zirgüleli Hicaz'la başlar, Hüseynî dizisine geçip dügâhta karar verir. Güçlüsü hüseynî, seyri inici-çıkıcıdır.",
+  Maye: "Segâh ile Uşşak'ın birbirine geçkili kullanılmasıdır, iki çeşittir. Segâh Mâye Segâh'la başlar, Uşşak'a geçer, segâhta karar verir. Dügâh Mâye bunun tersidir, dügâhta karar verir. Yalnız Mâye denince ilki anlaşılır. Seyri çıkıcıdır.",
+  Revnaknüma: "Elde Ahmet Avni Konuk'un bir eseri vardır, orada ırakta karar verir. Tarifini veren bir nazariyat kaynağına henüz rastlanmadı.",
+  Şehnaz: "Hüseynîdeki Hümâyun'la başlar, dügâhtaki Hicaz ailesine (Hümâyun, Hicaz, Uzzâl, daha az Zirgüleli Hicaz) iner ve Hicaz çeşnisiyle dügâhta karar verir. Güçlüleri muhayyer ve hüseynî, seyri inicidir.",
+  Şevkefza: "Çârgâhtaki Zirgüleli Hicaz'la başlar, Acemaşîran dizisine iner ve acemaşîranda Nikriz beşlisiyle karar verir. Bazı eserlerde bu son iki parçadan biri bulunmaz. Seyri inicidir.",
+  Zinciran: "Tarifini veren güvenilir bir kaynağa henüz rastlanmadı.",
 };
 export const HAZIRLANIYOR = "Bu makamın dizisi ve sesi hazırlanıyor.";
 
@@ -145,7 +166,7 @@ export function aç(kap, naz, arg) {
     if (bekleyen) {
       history.replaceState(null, "", "#/rehber/" + encodeURIComponent(bekleyen));
       içerik.replaceChildren(el("header", { sınıf: "makam-baş" }, el("h2", {}, bekleyen)),
-        BEKLEYEN_NOT[bekleyen] ? el("p", {}, BEKLEYEN_NOT[bekleyen]) : "", el("p", { sınıf: "ipucu" }, HAZIRLANIYOR));
+        BEKLEYEN_NOT[bekleyen] ? el("p", {}, BEKLEYEN_NOT[bekleyen]) : "", notÇiz(bekleyen) ?? "", el("p", { sınıf: "ipucu" }, HAZIRLANIYOR));
       return;
     }
     const isim = seçiliMakam();
