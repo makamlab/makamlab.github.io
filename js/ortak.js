@@ -87,18 +87,18 @@ export function seyirNotaları(naz, b, kip = "seyir") {
     const i = dizi.indexOf(at);
     return at > 0 && at < n - 1 && i > 0 && i < dizi.length - 1 ? [...dizi.slice(0, i + 1), "dur", ...dizi.slice(i)] : dizi;
   };
-  let yedenli = false;
+  const yedenli = kip === "seyir" && b.yedenK != null;
   if (kip === "seyir") {
     const s = tasfiye(b.m.seyir || "");
-    kip = s.includes("inici") && s.includes("cikici") && g > 0 ? "inçık" : s.includes("inici") ? "in" : "çık";
-    yedenli = kip === "in" && b.yedenK != null;
+    kip = s.includes("inici") && s.includes("cikici") && g > 0 ? "inçık" : s.includes("inici") ? "in" : "çıkdön";
   }
   let sıra;
   if (kip === "in") sıra = durakla(aşağı, g);
   else if (kip === "inçık") sıra = [...yukarı.slice(g), ...aşağı.slice(1)];
+  else if (kip === "çıkdön") sıra = [...durakla(yukarı, g), ...aşağı.slice(1)];
   else sıra = durakla(yukarı, g);
   const notalar = sıra.map(i => (i === "dur" ? { midi: null, süre: 0.3 } : { midi: perdeMidi(b.komalar[i]), koma: b.komalar[i], süre: 0.42 }));
-  if (yedenli) for (const k of [b.yedenK, b.durakK]) notalar.push({ midi: perdeMidi(k), koma: k, süre: 0.42 });
+  if (yedenli) for (const [k, süre] of [[b.yedenK, 0.21], [b.durakK, 0.42]]) notalar.push({ midi: perdeMidi(k), koma: k, süre });
   const son = notalar[notalar.length - 1];
   son.süre = 1.2; son.legato = 0.97;
   return notalar;

@@ -19,8 +19,8 @@ const ARALIK = {
   13: ["A", "artık ikili (13 koma)", "Aslı 12 komadır; üstteki perde adı olan en yakın perdeye oturduğu için 13'e çıkar."],
 };
 const SEYİR_İZAHI = {
-  "çıkıcı": "Ezgi durak civarından başlar, güçlüye doğru tırmanır, sonunda durağa döner.",
-  "inici-çıkıcı": "Ezgi ortadan, güçlü civarından başlar; iki yana açılır, sonunda durağa iner.",
+  "çıkıcı": "Ezgi durak civarından başlar, güçlüye doğru tırmanır, sonunda iner, yedene değip durakta kalır.",
+  "inici-çıkıcı": "Ezgi ortadan, güçlü civarından başlar; iki yana açılır, sonunda iner, yedene değip durakta kalır.",
   "inici": "Ezgi yukarıdan, tiz durak civarından başlar; güçlüde soluklanıp durağa iner, yedene değip durakta kalır.",
 };
 const DERECE = ["Durak", "2. derece", "3. derece", "4. derece", "5. derece", "6. derece", "7. derece", "Tiz durak"];
@@ -191,7 +191,7 @@ export function aç(kap, naz, arg) {
   const diziÇal = (l, anahtar = "dizi") => sıraÇal(l.map((i, j) => ({ midi: perdeMidi(kP(i)), koma: kP(i), süre: j === l.length - 1 ? .8 : .32, legato: .97 })), anahtar);
   function seyriÇal() {
     const y = seyirYolu(h.s, h.g);
-    sıraÇal(y.map((x, j) => (x === "dur" ? { midi: null, süre: .3 } : { midi: perdeMidi(kP(x)), koma: kP(x), süre: j === y.length - 1 ? 1.3 : y[j + 1] === "dur" ? .8 : .36, legato: .97 })), "seyir:" + h.s);
+    sıraÇal(y.map((x, j) => (x === "dur" ? { midi: null, süre: .3 } : { midi: perdeMidi(kP(x)), koma: kP(x), süre: j === y.length - 1 ? 1.3 : y[j + 1] === "dur" ? .8 : x < 0 ? .18 : .36, legato: .97 })), "seyir:" + h.s);
   }
   function geriAl() { if (geçmiş.length) { ileri.push(h); h = geçmiş.pop(); dokun = { tür: "genel" }; çiz(); } }
   function yinele() { if (ileri.length) { geçmiş.push(h); h = ileri.pop(); dokun = { tür: "genel" }; çiz(); } }
