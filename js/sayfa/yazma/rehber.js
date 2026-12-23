@@ -4,7 +4,7 @@ import {
 } from "../../ortak.js";
 import { sıraÇal, sus, çalanıDinle } from "../../ses.js";
 import { tasfiye, çeşniYazısı, bulunmaEki, trSirala, MAKAM_ONCELIK } from "../../nazariyat.js";
-import { OKUYUŞ, BEKLEYEN_NOT, HAZIRLANIYOR } from "../rehber.js";
+import { notÇiz, BEKLEYEN_NOT, HAZIRLANIYOR } from "../rehber.js";
 
 const SEYİR = s => {
   const t = tasfiye(s || "");
@@ -199,13 +199,12 @@ export function aç(kap, naz, arg) {
       not("Tiz durak", tiz),
       seyir ? not("Seyir", seyir) : null,
       not("Aralıklar", el("span", { sınıf: "harfler" }, [...m.aralık].map(aralıkHarfi).map(h => h || "·").join(" "))),
-      OKUYUŞ[isim] ? not("Okunduğu yer", OKUYUŞ[isim]) : null,
       ikiz.length ? not("Perdece ikizi", ikiz.flatMap((i, n) => [n ? ", " : "", el("button", { sınıf: "bağlantı", onclick: () => seç(i) }, i)])) : null,
       not("Bk.", el("button", { sınıf: "bağlantı", onclick: () => { kıyasYaz([...new Set([...kıyasOku(), isim])]); sekme = "kıyas"; sessionStorage.setItem("makamlab.rehberSekme", "kıyas"); çiz(); } }, "mukayeseye ekle"))));
 
     içerik.replaceChildren(el("div", { sınıf: "sayfa-düzen" },
       el("div", { sınıf: "ana-metin" },
-        serlevha, tarif, amel,
+        serlevha, tarif, notÇiz(isim), amel,
         el("h3", { sınıf: "bölüm-başı" }, "Perde cetveli"), perdeCetveli(naz, b),
         el("p", { sınıf: "lejant-yazı" }, rub("durak", "durak"), " · ", rub("güçlü", "güçlü"), " · ", rub("yeden", "yeden"),
           b.ayrık.length ? [" · ", el("span", { sınıf: "rubrik alternatif" }, "alternatif"), " (ikinci çeşniden: ", b.ayrık.map(p => perdeAdı(naz, p)).join(", "), ")"] : "",

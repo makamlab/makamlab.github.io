@@ -470,3 +470,8 @@ a.çeşni-bağ { color: var(--vurgu); text-decoration: underline dotted; text-un
 .tasarım-seçici button.seçili { background: #fff; color: #111; font-weight: 600; }
 .tasarım-seçici .kapat { opacity: .6; }
 @media (max-width: 700px) { .tasarım-seçici { left: .5rem; right: .5rem; transform: none; overflow-x: auto; white-space: nowrap; border-radius: 12px; } .tasarım-seçici button { flex: none; } .tasarım-seçici { bottom: calc(72px + env(safe-area-inset-bottom)); font-size: 12px; } .tasarım-seçici span { display: none; } }
+.makam-notu { display: grid; gap: .35rem; margin: .8rem 0 1.2rem; text-align: left; }
+.makam-notu > div { display: grid; grid-template-columns: 8.5rem 1fr; gap: .8rem; }
+.makam-notu dt { font-weight: 600; }
+.makam-notu dd { margin: 0; }
+@media (max-width: 560px) { .makam-notu > div { grid-template-columns: 1fr; gap: 0; } }

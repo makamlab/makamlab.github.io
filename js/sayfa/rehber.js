@@ -5,15 +5,28 @@ import {
 import { sıraÇal, sus, çalanıDinle } from "../ses.js";
 import { tasfiye, çeşniYazısı, bulunmaEki, trSirala } from "../nazariyat.js";
 
-export const OKUYUŞ = {
-  Saba: "Sabah ezanı",
-  Uşşak: "Öğle ezanı",
-  Rast: "İkindi ezanı",
-  Segah: "Akşam ezanı; bayram tekbiri ve salavat (Itrî)",
-  Hicaz: "Yatsı ezanı",
-  Hüseyni: "Selâ, çoğu zaman dilkeşhâverân geçkisiyle",
-  Nihavend: "Ara sıra ikindi yahut sabah ezanı",
-  Acemaşiran: "Sabah ezanında geçki",
+export const MAKAM_NOTU = {
+  Çargah: { tasnif: "Basit", kullanım: "Halk mûsikisinde kullanılır, klasik mûsikide pek kullanılmaz. Dinî mûsikide Çârgâh denen dizi, çârgâhta Zirgüleli Hicaz'dır.", geçki: "Çârgâh üstünde Hicaz göstermek âdettir." },
+  Buselik: { tasnif: "Basit", kullanım: "İlahi." },
+  Kürdi: { tasnif: "Basit", kullanım: "Kendi yeri olan dügâhta çok az kullanılmıştır, dinî mûsikide de nadirdir.", geçki: "Rastta Bûselik çeşnili asma karar, küçük bir Nihavend geçkisidir. Çârgâhta da kalınır." },
+  Rast: { tasnif: "Basit", kullanım: "İkindi ezanı. Kıraat ve ilahi. Itrî'nin Na't-ı Şerîf'i bu makamdadır.", duygu: "Ağırbaşlı, ihtişamlı, dinî.", geçki: "Dügâhta Uşşak, segâhta Segâh yahut Ferahnâk çeşnisiyle asma karar." },
+  Uşşak: { tasnif: "Basit", kullanım: "Öğle ezanı. Kıraat. İlahi, şarkı ve türküde çok yaygın.", duygu: "Ağırbaşlı, dinî ve coşkulu.", geçki: "En mühim asma kararı segâhta, sonra rastta. Çârgâhta sık kalınırsa Uşşak-Hûzî olur." },
+  Hüseyni: { tasnif: "Basit", kullanım: "Selâ, çoğu zaman dilkeşhâverân geçkisiyle; cenaze selâsı. Kıraat, ilahi ve Enderun usulü teravih.", geçki: "En mühim asma kararı çârgâhta, sonra segâhta." },
+  Neva: { tasnif: "Basit", kullanım: "İlahi, Mevlevî âyini (Dede Efendi).", duygu: "Lirik, dinî ve tasavvufî.", geçki: "Eviçte ve segâhta Segâh, rastta Rast çeşnisiyle kalışlar." },
+  Hicaz: { tasnif: "Basit", kullanım: "Yatsı ezanı. Kıraat, aşr, ilahi ve Mevlevî âyini.", geçki: "Hicaz ailesi içinde: Hümâyun, Uzzâl, Zirgüleli Hicaz. Rastta Nikriz çeşnisiyle kalış." },
+  Hümayun: { tasnif: "Basit", kullanım: "İlahi.", geçki: "Hicaz ailesi içinde: Hicaz, Uzzâl, Zirgüleli Hicaz. Rastta Nikriz çeşnisiyle kalış." },
+  Uzzal: { tasnif: "Basit", geçki: "Nevâda Bûselik çeşnisiyle Hümâyun'a, nevâda Rast çeşnisiyle Hicaz'a, hüseynîde Hicaz çeşnisiyle Zirgüleli Hicaz'a." },
+  ZirgüleliHicaz: { tasnif: "Basit", kullanım: "Kendi yeri olan dügâhta pek az kullanılmıştır.", geçki: "Nevâda Rast çeşnisiyle Hicaz'a, nevâda Bûselik çeşnisiyle Hümâyun'a, hüseynîde Uşşak çeşnisiyle Uzzâl'a." },
+  Karcığar: { tasnif: "Basit", kullanım: "Köçekçe, şarkı, türkü ve ilahi.", duygu: "Hareketli, coşkun.", geçki: "Çârgâhta Nikriz, segâhta Hüzzam çeşnisiyle asma karar. Rasta inilirse Sûzinâk'a geçilir." },
+  Acemaşiran: { tasnif: "Arel'e göre şed (Çârgâh'ın acemaşirana göçürülmüşü), TDV'ye göre mürekkeb", kullanım: "Sabah ezanında geçki. İlahi, Mevlevî âyini, Enderun usulü teravih.", geçki: "Meyanda çoğu zaman Sabâ." },
+  Saba: { kullanım: "Sabah ezanı." },
+  Segah: { kullanım: "Akşam ezanı. Bayram tekbiri ve salavat (Itrî)." },
+  Nihavend: { kullanım: "Ara sıra ikindi yahut sabah ezanı." },
+};
+export const notÇiz = isim => {
+  const n = MAKAM_NOTU[isim];
+  return n ? el("dl", { sınıf: "makam-notu" }, [["Tasnif", n.tasnif], ["Kullanım", n.kullanım], ["Duygu", n.duygu], ["Geçki ve kalışlar", n.geçki]]
+    .filter(([, d]) => d).map(([b, d]) => el("div", {}, el("dt", {}, b), el("dd", {}, /[.]$/.test(d) ? d : d + ".")))) : null;
 };
 
 export const BEKLEYEN_NOT = {
@@ -116,7 +129,7 @@ export function aç(kap, naz, arg) {
     const başlık = el("header", { sınıf: "makam-baş" },
       el("h2", {}, isim),
       m.aile ? el("p", { sınıf: "aile" }, m.aile.split(",").map(a => a.trim()).join(" ve ") + " ailesinden") : null,
-      OKUYUŞ[isim] ? el("p", { sınıf: "okuyuş" }, "🕌 ", OKUYUŞ[isim]) : null,
+      notÇiz(isim),
       ikiz.length ? el("p", { sınıf: "ikizler" }, "Perdece ikizi: ", ikiz.map(i => el("button", { sınıf: "rozet", onclick: () => seç(i) }, i))) : null);
 
     const yerler = (() => { try { return çeşniYerleri(naz, naz.satır(isim)); } catch { return []; } })();
