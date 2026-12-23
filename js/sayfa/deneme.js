@@ -31,6 +31,7 @@ const hecele = s => s.replace("gerdaniye", "gerda\u00ADniye").replace("muhayyer"
 const yön = f => `${Math.abs(f)} koma ${f < 0 ? "pes" : "tiz"}`;
 
 const KAYIT = "makamlab.tezgahKayit";
+const KENDİ_ÇAL = "makamlab.tezgahKendiÇal";
 function kayıtOku() {
   try {
     const l = JSON.parse(localStorage.getItem(KAYIT));
@@ -97,6 +98,14 @@ export function aç(kap, naz, arg) {
   const bağD = el("button", { onclick: bağlantıVer, title: "Kurduğunuz hâlin adresini kopyala", "aria-label": "Bağlantıyı kopyala" });
   const bağYaz = (uzun, kısa) => bağD.replaceChildren(el("span", { sınıf: "dn-uzun" }, uzun), el("span", { sınıf: "dn-kısa", "aria-hidden": "true" }, kısa));
   bağYaz("Bağlantı", "⧉");
+  let kendiÇal = true;
+  try { kendiÇal = localStorage.getItem(KENDİ_ÇAL) !== "0"; } catch {}
+  const kendiK = el("input", { type: "checkbox", onchange: () => {
+    kendiÇal = kendiK.checked;
+    if (!kendiÇal) sus();
+    try { localStorage.setItem(KENDİ_ÇAL, kendiÇal ? "1" : "0"); } catch {}
+  } });
+  kendiK.checked = kendiÇal;
   const çalD = el("button", { sınıf: "birincil", onclick: seyriÇal }, "▶ Çal");
 
   const ray = el("div", { sınıf: "dn-ray" });
@@ -153,7 +162,8 @@ export function aç(kap, naz, arg) {
     şerit,
     el("header", { sınıf: "dn-baş" },
       el("div", { sınıf: "dn-hüküm", "aria-live": "polite" }, el("div", { sınıf: "dn-ad" }, ad, rozet, kayıtAd), izahat, çareler),
-      el("div", { sınıf: "dn-araç" }, el("label", {}, el("span", {}, "Başlangıç"), seçici), el("div", { sınıf: "dn-düğmeler" }, geriD, ileriD, başaD, kayıtD, bağD, çalD))),
+      el("div", { sınıf: "dn-araç" }, el("label", {}, el("span", {}, "Başlangıç"), seçici), el("div", { sınıf: "dn-düğmeler" }, geriD, ileriD, başaD, kayıtD, bağD, çalD),
+        el("label", { sınıf: "dn-kendi", title: "Durak, güçlü, çeşni yahut seyir değişince kendiliğinden çalar" }, kendiK, "Değişince çal"))),
     seçmece,
     el("div", { sınıf: "dn-gövde" },
       el("section", { sınıf: "dn-sahne", "aria-label": "Dizi" }, ray,
@@ -170,7 +180,8 @@ export function aç(kap, naz, arg) {
     h = yeni;
     dokun = d;
     çiz();
-    if (sesli) değişeniÇal(eski);
+    if (sesli && (kendiÇal || d.tür === "perde")) değişeniÇal(eski);
+    else if (sesli) sus();
   }
   function değişeniÇal(eski) {
     const l = h.r.map((k, i) => i).filter(i => kP(i) !== eski.d + eski.r[i]);
