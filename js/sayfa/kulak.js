@@ -2,7 +2,7 @@ import {
   el, makamBilgi, komaAdı, seyirNotaları, seçiliMakam, makamSeçici, rastgele, karıştır, ARALIK_ADI,
   frekansKoma, notaÇal,
 } from "../ortak.js";
-import { sıraÇal, sus } from "../ses.js";
+import { sıraÇal, sus, tuşÇalıyor } from "../ses.js";
 import { tasfiye, perdeMidi } from "../nazariyat.js";
 import { mikrofonAç } from "../perde-bul.js";
 
@@ -80,9 +80,9 @@ function makamBul(kap, naz, olay) {
     el("option", { value: "kolay" }, "Bilinen makamlar"), el("option", { value: "hepsi" }, "Bütün makamlar"));
   seviyeSeç.value = seviye;
   seviyeSeç.addEventListener("change", () => { seviye = seviyeSeç.value; localStorage.setItem("makamlab.seviye", seviye); });
-  const dinle = () => soru && sıraÇal(seyirNotaları(naz, makamBilgi(naz, soru), "seyir"));
+  const dinle = () => soru && sıraÇal(seyirNotaları(naz, makamBilgi(naz, soru), "seyir"), "soru");
   const ileri = el("button", { sınıf: "birincil", onclick: () => yeni() }, "▶ Soruyu dinle");
-  const tekrar = el("button", { onclick: dinle, disabled: true }, "↺ Tekrar dinle");
+  const tekrar = el("button", { onclick: () => (tuşÇalıyor("soru") ? sus() : dinle()), "data-cal": "soru", disabled: true }, "↺ Tekrar dinle");
 
   function yeni() {
     const h = havuz();
@@ -132,11 +132,11 @@ function aralıkTanı(kap, naz, olay) {
   const bildirim = geriBildirim();
   const dinle = () => soru && sıraÇal([
     { midi: perdeMidi(soru.taban), süre: 0.9 }, { midi: null, süre: 0.15 },
-    { midi: perdeMidi(soru.taban + soru.koma), süre: 1.1, legato: 0.97 }]);
+    { midi: perdeMidi(soru.taban + soru.koma), süre: 1.1, legato: 0.97 }], "soru");
   const şıklar = el("div", { sınıf: "şıklar" }, ARALIKLAR.map(([h, k]) =>
     el("button", { sınıf: "şık", "data-koma": k, onclick: e => cevap(k, e.currentTarget) }, ARALIK_ADI[h])));
   const ileri = el("button", { sınıf: "birincil", onclick: () => yeni() }, "▶ Soruyu dinle");
-  const tekrar = el("button", { onclick: dinle, disabled: true }, "↺ Tekrar dinle");
+  const tekrar = el("button", { onclick: () => (tuşÇalıyor("soru") ? sus() : dinle()), "data-cal": "soru", disabled: true }, "↺ Tekrar dinle");
 
   function yeni() {
     const koma = farklıSeç(ARALIKLAR.map(([, k]) => k), soru?.koma);

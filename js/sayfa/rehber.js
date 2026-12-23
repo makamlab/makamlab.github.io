@@ -1,8 +1,8 @@
 import {
   el, makamBilgi, perdeAdı, komaAdı, seyirNotaları, seçiliMakam, makamSeç, kıyasOku, kıyasYaz,
-  aralıkHarfi, rol, makamSeçici, notaÇal, lejant, merdivenÇiz, çeşniYerleri,
+  aralıkHarfi, rol, makamSeçici, notaÇal, çalTuşu, lejant, merdivenÇiz, çeşniYerleri,
 } from "../ortak.js";
-import { sıraÇal, sus, çalanıDinle } from "../ses.js";
+import { sıraÇal, çalanıDinle } from "../ses.js";
 import { tasfiye, çeşniYazısı, bulunmaEki, trSirala } from "../nazariyat.js";
 
 export const MAKAM_NOTU = {
@@ -238,10 +238,9 @@ export function aç(kap, naz, arg) {
         el("div", { sınıf: "künye-öğe" }, el("dt", {}, "Üst çeşni"), el("dd", {}, çeşniBağları("üst") ?? üst))));
 
     const düğmeler = el("div", { sınıf: "düğmeler" },
-      el("button", { sınıf: "birincil", onclick: () => sıraÇal(seyirNotaları(naz, b, "seyir")) }, "▶ Seyri çal"),
-      el("button", { onclick: () => sıraÇal(seyirNotaları(naz, b, "çık")) }, "↗ Çıkış"),
-      el("button", { onclick: () => sıraÇal(seyirNotaları(naz, b, "in")) }, "↘ İniş"),
-      el("button", { onclick: sus }, "■ Sus"),
+      çalTuşu("seyir", a => sıraÇal(seyirNotaları(naz, b, "seyir"), a), "Seyri çal", { sınıf: "birincil" }),
+      çalTuşu("çık", a => sıraÇal(seyirNotaları(naz, b, "çık"), a), "Çıkış"),
+      çalTuşu("in", a => sıraÇal(seyirNotaları(naz, b, "in"), a), "İniş"),
       el("a", { sınıf: "düğme", href: "#/klavye/" + encodeURIComponent(isim) }, "⌨ Klavyede çal"));
 
     const merdiven = merdivenÇiz(naz, b);
@@ -281,7 +280,7 @@ export function aç(kap, naz, arg) {
     const bil = seçili.map(i => makamBilgi(naz, i));
     const komalar = [...new Set(bil.flatMap(b => b.komalar))].sort((a, b) => b - a);
     const thead = el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Perde"), bil.map(b =>
-      el("th", { scope: "col" }, el("button", { sınıf: "sütun-baş", title: b.isim + " seyrini çal", onclick: () => sıraÇal(seyirNotaları(naz, b, "seyir")) }, "▶ ", b.isim)))));
+      el("th", { scope: "col" }, çalTuşu("seyir:" + b.isim, a => sıraÇal(seyirNotaları(naz, b, "seyir"), a), b.isim, { sınıf: "sütun-baş", title: b.isim + " seyrini çal" })))));
     const tbody = el("tbody", {}, komalar.map(k => {
       const var_ = bil.map(b => b.komalar.includes(k));
       return el("tr", { sınıf: var_.every(Boolean) ? "ortak" : "ayrışan", "data-koma": k },

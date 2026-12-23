@@ -1,4 +1,4 @@
-import {
+import { çalTuşu,
   el, makamBilgi, komaAdı, rol, notaÇal, seyirNotaları, seçiliMakam, makamSeç, kıyasOku, kıyasYaz,
 } from "../ortak.js";
 import { sıraÇal, sus, çalanıDinle } from "../ses.js";
@@ -57,7 +57,7 @@ function rulo(naz, { yafta = "Seyir çizgisi" } = {}) {
         tuval(yollar.map(y => yolÖğesi(y.notalar, min, boy, { sınıf: "ms-yol " + (y.sınıf ?? ""), style: y.renk ? `stroke:${y.renk}` : null }))), ibre);
       notalar = çal ?? yollar[0]?.notalar ?? [];
     },
-    çal() { return sıraÇal(notalar); },
+    çal(anahtar) { return sıraÇal(notalar, anahtar); },
   };
 }
 
@@ -101,14 +101,13 @@ export const rehber = {
         bantlar: üstÜste ? [] : çeşniParçaları(naz, isim).map(p => bant(p, p.alan === "alt" ? "alt" : "üst", p.ad, { href: p.adres, title: p.izah })),
         yollar: bl.map((x, i) => ({ notalar: seyirNotaları(naz, x, kip), renk: üstÜste ? RENKLER[i % RENKLER.length] : null })),
       });
-      const çal = k => () => { kip = k; sahne(); r.çal(); };
+      const çal = k => a => { kip = k; sahne(); r.çal(a); };
       düğmeler.replaceChildren(...(üstÜste
         ? [el("button", { onclick: () => { üstÜste = false; sahne(); kartlar(); } }, "Tek makama dön")]
-        : [el("button", { sınıf: "birincil", onclick: çal("seyir") }, "▶ Seyri çal"), el("button", { onclick: çal("çık") }, "Çıkış"), el("button", { onclick: çal("in") }, "İniş"), el("a", { sınıf: "düğme", href: "#/klavye/" + encodeURIComponent(isim) }, "Klavyede çal"),
-          el("button", { onclick: () => { üstÜste = true; sahne(); kartlar(); } }, `Üst üste koy (${l.length})`)]),
-      el("button", { onclick: sus, "aria-label": "Sus" }, "■"));
+        : [çalTuşu("seyir", çal("seyir"), "Seyri çal", { sınıf: "birincil" }), çalTuşu("çık", çal("çık"), "Çıkış"), çalTuşu("in", çal("in"), "İniş"), el("a", { sınıf: "düğme", href: "#/klavye/" + encodeURIComponent(isim) }, "Klavyede çal"),
+          el("button", { onclick: () => { üstÜste = true; sahne(); kartlar(); } }, `Üst üste koy (${l.length})`)]));
       çipler.replaceChildren(...(üstÜste ? l.map((i, n) => el("span", { sınıf: "ms-çip", style: `--renk:${RENKLER[n % RENKLER.length]}` },
-        el("button", { title: i + " seyrini çal", onclick: () => sıraÇal(seyirNotaları(naz, makamBilgi(naz, i), "seyir")) }, i),
+        çalTuşu("seyir:" + i, a => sıraÇal(seyirNotaları(naz, makamBilgi(naz, i), "seyir"), a), i, { title: i + " seyrini çal" }),
         el("button", { "aria-label": i + ": çıkar", onclick: () => { kıyasYaz(l.filter(x => x !== i)); sahne(); kartlar(); } }, "×"))) : []));
       if (üstÜste && !l.length) çipler.append(el("p", { sınıf: "ipucu" }, "Aşağıdaki kartlardan + ile makam ekleyin."));
       künye.replaceChildren(...(üstÜste ? [] : [künyeÇiz(naz, isim, git)]));
@@ -263,9 +262,9 @@ export const cesni = {
         tut.style.setProperty("--k", y); tut.style.setProperty("--son", y + son - durakK); tut.firstChild.textContent = komaAdı(naz, y);
         if (bitti) { tut.firstChild.textContent = seçili.ad; oturt(y, true); }
       });
-      const çal = y => () => { yön = y; çiz(); r.çal(); };
+      const çal = y => a => { yön = y; çiz(); r.çal(a); };
       baş.replaceChildren(el("h2", {}, seçili.ad), ...(boylar.length > 1 ? [el("div", { sınıf: "t-ikili", role: "group", "aria-label": "Boy" }, boylar.map(ç => el("button", { sınıf: ç === seçili ? "seçili" : "", "aria-pressed": String(ç === seçili), onclick: () => { seçili = ç; çiz(); } }, { 4: "Dörtlü", 5: "Beşli" }[ç.adımlar.length + 1] ?? ç.ad)))] : []),
-        el("label", {}, "Durak ", durakSeç), el("div", { sınıf: "düğmeler" }, el("button", { sınıf: "birincil", onclick: çal("çıkin") }, "▶ Çık ve in"), el("button", { onclick: çal("çık") }, "Çık"), el("button", { onclick: çal("in") }, "İn"), el("button", { onclick: sus, "aria-label": "Sus" }, "■")));
+        el("label", {}, "Durak ", durakSeç), el("div", { sınıf: "düğmeler" }, çalTuşu("çıkin", çal("çıkin"), "Çık ve in", { sınıf: "birincil" }), çalTuşu("çık", çal("çık"), "Çık"), çalTuşu("in", çal("in"), "İn")));
       alt.replaceChildren(el("p", { sınıf: "ipucu" }, h.harfler(seçili), ` · ${ks.length} perde, ${h.boy(seçili)} koma`, h.adaşNotu(seçili) ? " · " + h.adaşNotu(seçili) : null, ikiz.length ? [" · Aynı aralıklı: ", ikiz.map(ç => el("button", { sınıf: "metin-düğme", onclick: () => { seçili = ç; çiz(); } }, ç.ad))] : null));
       raf.replaceChildren(...h.çeşniler.map(ham => {
         const ç = h.kardeşler(ham).find(x => x.adımlar.length === seçili.adımlar.length) ?? ham;

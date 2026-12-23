@@ -1,4 +1,4 @@
-import { el, komaAdı, aralıkKutusu } from "../ortak.js";
+import { el, komaAdı, çalTuşu, aralıkKutusu } from "../ortak.js";
 import { sıraÇal, çalanıDinle } from "../ses.js";
 import { tasfiye } from "../nazariyat.js";
 import { çeşniHesabı } from "../tema/hesap.js";
@@ -97,9 +97,9 @@ export function aç(kap, naz, arg) {
         duraklar.length ? el("p", { sınıf: "ikizler" }, "Makamlarda durduğu perdeler: ",
           duraklar.map(k => rozet(String(naz.komadanIsme.get(k)).trim(), () => { durakK = k; çiz(); }, k === durakK))) : null),
       el("div", { sınıf: "düğmeler" },
-        el("button", { sınıf: "birincil", onclick: () => sıraÇal(notalar([...komalar, ...komalar.slice(0, -1).reverse()])) }, "▶ Çık ve in"),
-        el("button", { onclick: () => sıraÇal(notalar(komalar)) }, "▶ Çık"),
-        el("button", { onclick: () => sıraÇal(notalar([...komalar].reverse())) }, "▶ İn")),
+      çalTuşu("çıkin", a => sıraÇal(notalar([...komalar, ...komalar.slice(0, -1).reverse()]), a), "Çık ve in", { sınıf: "birincil" }),
+      çalTuşu("çık", a => sıraÇal(notalar(komalar), a), "Çık"),
+      çalTuşu("in", a => sıraÇal(notalar([...komalar].reverse()), a), "İn")),
       el("h3", { sınıf: "ara-başlık" }, "Perdeler"), el("div", { sınıf: "merdiven-kap" }, merdiven),
       hesap.adaşNotu(seçili) ? el("p", { sınıf: "ipucu" }, hesap.adaşNotu(seçili)) : null,
       ikizler.length ? el("p", { sınıf: "ikizler" }, "Aynı aralıklı: ", ikizler.map(ç => rozet(ç.ad, () => seç(ç)))) : null,

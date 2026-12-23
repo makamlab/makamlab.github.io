@@ -1,4 +1,4 @@
-import { el, büyük, makamBilgi, komaAdı, notaÇal, çeşniYerleri } from "../ortak.js";
+import { el, büyük, makamBilgi, komaAdı, notaÇal, çalTuşu, çeşniYerleri } from "../ortak.js";
 import { sıraÇal, sus, bas, bırak, çalanıDinle, NEY_OKTAV } from "../ses.js";
 import { perdeMidi, tasfiye, bulunmaEki } from "../nazariyat.js";
 import { çeşniAdı } from "../tema/hesap.js";
@@ -74,7 +74,7 @@ export function aç(kap, naz, arg) {
   const ileri = el("button", { onclick: () => komşu(1), "aria-label": "Bir perde tiz" }, "Tiz ›");
   const gövde = el("div", { sınıf: "pd-gövde" });
   const kök = el("div", { sınıf: "pd" }, baş, tel,
-    el("div", { sınıf: Y ? "amel" : "düğmeler pd-düğmeler" }, geri, el("button", { sınıf: "birincil", onclick: () => notaÇal(k) }, "▸ Çal"), ileri, el("button", { onclick: sus }, "Sus")),
+    el("div", { sınıf: Y ? "amel" : "düğmeler pd-düğmeler" }, geri, çalTuşu("perde", a => notaÇal(k, 1, a), "Çal", { sınıf: "birincil" }), ileri),
     gövde);
   const hazır = biçimYükle();
   if (hazır) { kök.style.visibility = "hidden"; hazır.then(() => { kök.style.visibility = ""; }); }

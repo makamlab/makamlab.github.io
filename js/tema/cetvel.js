@@ -1,7 +1,7 @@
-import {
+import { çalTuşu,
   el, makamBilgi, komaAdı, rol, notaÇal, seçiliMakam, makamSeç, kıyasOku, kıyasYaz, aralıkHarfi, ARALIK_ADI,
 } from "../ortak.js";
-import { sıraÇal, sus } from "../ses.js";
+import { sıraÇal } from "../ses.js";
 import { tasfiye } from "../nazariyat.js";
 import { çeşniHesabı, çeşniAdı } from "./hesap.js";
 import {
@@ -259,7 +259,7 @@ export const cesni = {
       sol.style.setProperty("--min", durakK - 3); sol.style.setProperty("--boy", 37);
       sağ.style.setProperty("--min", DAR.matches ? min : gMin); sağ.style.setProperty("--boy", DAR.matches ? max - min : gMax - gMin);
       const ks = h.komalar(seçili, durakK), öbekler = h.kullanımlar(seçili), boylar = h.kardeşler(seçili), ikiz = h.ikizler(seçili);
-      const çal = l => () => sıraÇal(h.notalar(l));
+      const çal = l => a => sıraÇal(h.notalar(l), a);
       const alan = eksen("cv-iri cv-kayar", 0);
       const ayraç = el("button", yer(durakK, { sınıf: "cv-ayraç alt tut", style: `--son:${ks[ks.length - 1]};--kat:0`, title: "Kaydırıp başka perdeye oturtun", "aria-label": "Durağı kaydır" }), el("span", {}, seçili.ad));
       ayraç.addEventListener("keydown", e => {
@@ -281,7 +281,7 @@ export const cesni = {
           boylar.length > 1 ? el("div", { sınıf: "t-ikili", role: "group", "aria-label": "Boy" }, boylar.map(ç => el("button", { sınıf: ç === seçili ? "seçili" : "", "aria-pressed": String(ç === seçili), onclick: () => { seçili = ç; çiz(); } }, { 4: "Dörtlü", 5: "Beşli" }[ç.adımlar.length + 1] ?? ç.ad))) : null),
         el("div", { sınıf: "cv-gövde" }, alan),
         el("div", { sınıf: "cv-ayrıntı" }, el("div", { sınıf: "düğmeler" },
-          el("button", { sınıf: "birincil", onclick: çal([...ks, ...ks.slice(0, -1).reverse()]) }, "▶ Çık ve in"), el("button", { onclick: çal(ks) }, "Çık"), el("button", { onclick: çal([...ks].reverse()) }, "İn"), el("button", { onclick: sus, "aria-label": "Sus" }, "■"),
+          çalTuşu("çıkin", çal([...ks, ...ks.slice(0, -1).reverse()]), "Çık ve in", { sınıf: "birincil" }), çalTuşu("çık", çal(ks), "Çık"), çalTuşu("in", çal([...ks].reverse()), "İn"),
           el("span", { sınıf: "ipucu" }, `${ks.length} perde, ${h.boy(seçili)} koma`),
           h.adaşNotu(seçili) ? el("span", { sınıf: "ipucu" }, h.adaşNotu(seçili)) : null,
           ikiz.length ? el("span", { sınıf: "ipucu" }, "Aynı aralıklı: ", ikiz.map(ç => el("button", { sınıf: "metin-düğme", onclick: () => { seçili = ç; çiz(); } }, ç.ad))) : null))));

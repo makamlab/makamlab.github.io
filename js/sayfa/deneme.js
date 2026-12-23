@@ -1,5 +1,5 @@
-import { el, büyük, notaÇal } from "../ortak.js";
-import { bas, bırak, sus, sıraÇal, çalanıDinle } from "../ses.js";
+import { el, büyük, notaÇal, çalTuşu } from "../ortak.js";
+import { bas, bırak, sus, sıraÇal, çalanıDinle, tuşÇalıyor } from "../ses.js";
 import { perdeMidi, bulunmaEki } from "../nazariyat.js";
 import { çeşniAdı } from "../tema/hesap.js";
 import { denemeHesabı, görünürAd, seyirYolu, SEYİRLER } from "./deneme-hesap.js";
@@ -106,7 +106,7 @@ export function aç(kap, naz, arg) {
     try { localStorage.setItem(KENDİ_ÇAL, kendiÇal ? "1" : "0"); } catch {}
   } });
   kendiK.checked = kendiÇal;
-  const çalD = el("button", { sınıf: "birincil", onclick: seyriÇal }, "▶ Çal");
+  const çalD = çalTuşu("*", () => seyriÇal(), "Çal", { sınıf: "birincil" });
 
   const ray = el("div", { sınıf: "dn-ray" });
   const bayraklar = el("div", { sınıf: "dn-katman dn-bayraklar" }), bantlar = el("div", { sınıf: "dn-katman dn-bantlar" });
@@ -188,10 +188,10 @@ export function aç(kap, naz, arg) {
     if (eski.d !== h.d || !l.length) { if (eski.s !== h.s || eski.g !== h.g) seyriÇal(); else if (eski.d !== h.d) diziÇal([...Array(N).keys()]); return; }
     diziÇal(l.length === 1 ? l : [...Array(l[l.length - 1] - Math.max(0, l[0] - 1) + 1)].map((_, j) => Math.max(0, l[0] - 1) + j));
   }
-  const diziÇal = l => sıraÇal(l.map((i, j) => ({ midi: perdeMidi(kP(i)), koma: kP(i), süre: j === l.length - 1 ? .8 : .32, legato: .97 })));
+  const diziÇal = (l, anahtar = "dizi") => sıraÇal(l.map((i, j) => ({ midi: perdeMidi(kP(i)), koma: kP(i), süre: j === l.length - 1 ? .8 : .32, legato: .97 })), anahtar);
   function seyriÇal() {
     const y = seyirYolu(h.s, h.g);
-    sıraÇal(y.map((x, j) => (x === "dur" ? { midi: null, süre: .3 } : { midi: perdeMidi(kP(x)), koma: kP(x), süre: j === y.length - 1 ? 1.3 : y[j + 1] === "dur" ? .8 : .36, legato: .97 })));
+    sıraÇal(y.map((x, j) => (x === "dur" ? { midi: null, süre: .3 } : { midi: perdeMidi(kP(x)), koma: kP(x), süre: j === y.length - 1 ? 1.3 : y[j + 1] === "dur" ? .8 : .36, legato: .97 })), "seyir:" + h.s);
   }
   function geriAl() { if (geçmiş.length) { ileri.push(h); h = geçmiş.pop(); dokun = { tür: "genel" }; çiz(); } }
   function yinele() { if (ileri.length) { geçmiş.push(h); h = ileri.pop(); dokun = { tür: "genel" }; çiz(); } }
@@ -302,7 +302,7 @@ export function aç(kap, naz, arg) {
       const seçili = dokun.tür === "çeşni" && dokun.alan === p.alan;
       const b = el("button", {
         sınıf: `dn-bant ${p.alan}` + (p.ç ? "" : " adsız") + (seçili ? " seçili" : ""),
-        title: "Çıkarıp yerine başkasını tak", onclick: () => { dokunuldu({ tür: "çeşni", alan: p.alan, bas: p.bas }); diziÇal([...Array(p.son - p.bas + 1)].map((_, j) => p.bas + j)); if (DAR.matches) izah.scrollIntoView({ block: "start", behavior: "smooth" }); },
+        title: "Çıkarıp yerine başkasını tak", onclick: () => { const a = `çeşni:${p.alan}:${p.bas}`; if (tuşÇalıyor(a)) { sus(); return; } dokunuldu({ tür: "çeşni", alan: p.alan, bas: p.bas }); diziÇal([...Array(p.son - p.bas + 1)].map((_, j) => p.bas + j), a); if (DAR.matches) izah.scrollIntoView({ block: "start", behavior: "smooth" }); },
       }, el("span", {}, p.isim ? çeşniAdı(p.isim) : "adsız parça"), el("em", { "aria-hidden": "true" }, "⇄"));
       yerleştir(b, h.r[p.bas], h.r[p.son] - h.r[p.bas]);
       return b;
@@ -483,7 +483,7 @@ export function aç(kap, naz, arg) {
   function seyirÇiz() {
     seyirler.replaceChildren(...SEYİRLER.map(s => {
       const r = s === h.s ? null : H.sonuç({ ...h, s });
-      return el("button", { sınıf: (s === h.s ? "seçili" : "") + (r?.tam ? " vaat" : ""), "aria-pressed": String(s === h.s), title: r?.tam ? r.adlar.map(görünürAd).join(", ") : "", onclick: () => { if (s === h.s) { dokunuldu({ tür: "seyir" }); seyriÇal(); } else uygula({ ...h, s }, { tür: "seyir" }); } },
+      return el("button", { sınıf: (s === h.s ? "seçili" : "") + (r?.tam ? " vaat" : "") + (tuşÇalıyor("seyir:" + s) ? " çalan" : ""), "data-cal": "seyir:" + s, "aria-pressed": String(s === h.s), title: r?.tam ? r.adlar.map(görünürAd).join(", ") : "", onclick: () => { if (tuşÇalıyor("seyir:" + s)) sus(); else if (s === h.s) { dokunuldu({ tür: "seyir" }); seyriÇal(); } else uygula({ ...h, s }, { tür: "seyir" }); } },
         seyirResmi(s, h.g), el("span", {}, s));
     }));
   }

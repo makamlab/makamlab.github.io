@@ -1,5 +1,5 @@
 import { trBuyukBas, tasfiye, perdeMidi, KOMA } from "./nazariyat.js";
-import { sıraÇal } from "./ses.js";
+import { sıraÇal, sus, tuşÇalıyor } from "./ses.js";
 
 export const büyük = trBuyukBas;
 
@@ -104,8 +104,15 @@ export function seyirNotaları(naz, b, kip = "seyir") {
   return notalar;
 }
 
-export function notaÇal(k, süre = 1.0) {
-  return sıraÇal([{ midi: perdeMidi(k), koma: k, süre, legato: 0.95 }]);
+export function notaÇal(k, süre = 1.0, anahtar = null) {
+  return sıraÇal([{ midi: perdeMidi(k), koma: k, süre, legato: 0.95 }], anahtar);
+}
+
+export function çalTuşu(anahtar, çal, etiket, { sınıf = "", ...öz } = {}) {
+  return el("button", {
+    ...öz, sınıf: `${sınıf} çal-tuş${tuşÇalıyor(anahtar) ? " çalan" : ""}`.trim(), "data-cal": anahtar,
+    onclick: () => (tuşÇalıyor(anahtar) ? sus() : çal(anahtar)),
+  }, el("span", { sınıf: "çal-im", "aria-hidden": "true" }), etiket);
 }
 
 export function seçiliMakam() { return localStorage.getItem("makamlab.makam") || "Rast"; }

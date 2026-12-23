@@ -46,7 +46,6 @@ select, input[type=number], input[type=search] { border-radius: 8px; padding: .3
   .ses-ayar { margin-top: auto; padding: .6rem .5rem; border-top: 1px solid rgba(255, 255, 255, .08); }
   .ses-ayar .düzey { flex: 1; color: var(--yan-soluk); }
   .düzey input { width: 100%; }
-  .sus { background: transparent; border-color: rgba(255, 255, 255, .2); color: var(--yan-yazı); }
   main { max-width: none; padding: 1.2rem 1.6rem; }
   .ayak { text-align: left; padding: 1rem 1.6rem; }
   .ayak p { margin-inline: 0; }

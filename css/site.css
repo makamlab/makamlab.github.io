@@ -44,7 +44,9 @@ button, select, input { font: inherit; color: inherit; }
 .ses-ayar { display: flex; align-items: center; gap: .4rem; }
 .düzey { display: flex; align-items: center; gap: .3rem; }
 .düzey input { width: 90px; accent-color: var(--vurgu); }
-.sus { width: 2.2rem; height: 2.2rem; justify-content: center; padding: 0; border-radius: 50%; }
+.çal-im { display: inline-block; width: 1.15em; font-size: .8em; text-align: left; }
+.çal-im::before { content: "▶"; }
+.çalan .çal-im::before { content: "■"; }
 
 main { flex: 1; width: 100%; max-width: 1680px; margin: 0 auto; padding: 1.2rem 1.6rem; }
 @media (min-width: 821px) { .baş { padding-inline: max(1.2rem, calc((100vw - 1680px) / 2 + 1.6rem)); } }
@@ -248,7 +250,6 @@ td.alternatif .nokta { color: var(--alternatif); }
   .ses-ayar .düzey { display: none; position: absolute; right: 0; top: calc(100% + .5rem); padding: .7rem .9rem; background: var(--kart); border: 1px solid var(--çizgi); border-radius: var(--yarıçap); box-shadow: var(--gölge); z-index: 30; }
   .ses-ayar.açık .düzey { display: flex; animation: yüksel .2s ease-out; }
   .ses-ayar .düzey input { width: 150px; }
-  .sus { width: 2.5rem; height: 2.5rem; }
   main { padding: .7rem .8rem 1rem; }
   .ayak { padding: 1rem .8rem 1.2rem; font-size: .76rem; }
 

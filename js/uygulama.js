@@ -102,8 +102,7 @@ function gezintiKur() {
   document.addEventListener("click", e => { if (!sesKap.contains(e.target)) { sesKap.classList.remove("açık"); hoparlör.setAttribute("aria-expanded", "false"); } });
   sesKap.replaceChildren(
     hoparlör,
-    el("label", { sınıf: "düzey", title: "Ses düzeyi" }, el("span", { "aria-hidden": "true" }, "🔊"), düzey),
-    el("button", { sınıf: "sus", onclick: sus, title: "Sus (Esc)", "aria-label": "Sus" }, "■"));
+    el("label", { sınıf: "düzey", title: "Ses düzeyi" }, el("span", { "aria-hidden": "true" }, "🔊"), düzey));
 }
 
 async function temaYükle() {

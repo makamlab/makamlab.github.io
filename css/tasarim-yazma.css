@@ -193,6 +193,7 @@ thead th { font-variant: small-caps; text-transform: none; letter-spacing: .06em
 .amel button, .amel a { border: none; background: none; padding: .25rem .7rem; font-variant: small-caps; letter-spacing: .08em; font-size: 1.02rem; color: var(--yazı); text-decoration: none; border-radius: 0; }
 .amel > * + * { border-left: 1px solid var(--çizgi-koyu) !important; }
 .amel button:hover, .amel a:hover { background: none; color: var(--vurgu); }
+.amel .çalan { color: var(--vurgu); }
 .amel .birincil { color: var(--vurgu); font-weight: 700; background: none; }
 
 .bölüm-başı { display: flex; align-items: center; gap: .8rem; margin: 1.4rem 0 .6rem; font-variant: small-caps; letter-spacing: .1em; font-size: 1.15rem; color: var(--lacivert); font-weight: 600; }

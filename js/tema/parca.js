@@ -1,7 +1,7 @@
-import {
+import { çalTuşu,
   el, makamBilgi, perdeAdı, komaAdı, seyirNotaları, çeşniYerleri, seçiliMakam, makamSeç, kıyasYaz, TEZGAH_ADI, tezgâhSatırı,
 } from "../ortak.js";
-import { sıraÇal, sus, çalanıDinle } from "../ses.js";
+import { sıraÇal, çalanıDinle } from "../ses.js";
 import { KOMA, bulunmaEki, tasfiye } from "../nazariyat.js";
 import { MAKAM_NOTU, metinÇiz } from "../sayfa/rehber.js";
 import * as klasikKlavye from "../sayfa/klavye.js";
@@ -78,11 +78,10 @@ export function çeşniParçaları(naz, isim) {
 }
 
 export function seyirDüğmeleri(naz, b, ...ek) {
-  const çal = kip => () => sıraÇal(seyirNotaları(naz, b, kip));
+  const çal = kip => a => sıraÇal(seyirNotaları(naz, b, kip), a);
   return el("div", { sınıf: "düğmeler" },
-    el("button", { sınıf: "birincil", onclick: çal("seyir") }, "▶ Seyri çal"),
-    el("button", { onclick: çal("çık") }, "Çıkış"), el("button", { onclick: çal("in") }, "İniş"),
-    el("button", { onclick: sus, "aria-label": "Sus" }, "■"), ek);
+    çalTuşu("seyir:" + b.isim, çal("seyir"), "Seyri çal", { sınıf: "birincil" }),
+    çalTuşu("çık:" + b.isim, çal("çık"), "Çıkış"), çalTuşu("in:" + b.isim, çal("in"), "İniş"), ek);
 }
 
 export function künyeÇiz(naz, isim, git) {

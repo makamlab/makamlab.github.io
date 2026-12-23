@@ -1,5 +1,5 @@
-import { el, komaAdı } from "../../ortak.js";
-import { sıraÇal, sus, çalanıDinle } from "../../ses.js";
+import { el, komaAdı, çalTuşu } from "../../ortak.js";
+import { sıraÇal, çalanıDinle } from "../../ses.js";
 import { tasfiye, bulunmaEki } from "../../nazariyat.js";
 import { çeşniHesabı } from "../../tema/hesap.js";
 import { cetvelÇiz, tezhip } from "./rehber.js";
@@ -82,10 +82,9 @@ export function aç(kap, naz, arg) {
       " perdelerini verir.", hesap.adaşNotu(seçili) ? " " + hesap.adaşNotu(seçili) : "");
 
     const amel = el("div", { sınıf: "amel" },
-      el("button", { sınıf: "birincil", onclick: () => sıraÇal(notalar([...komalar, ...komalar.slice(0, -1).reverse()])) }, "▸ Çık ve in"),
-      el("button", { onclick: () => sıraÇal(notalar(komalar)) }, "Çık"),
-      el("button", { onclick: () => sıraÇal(notalar([...komalar].reverse())) }, "İn"),
-      el("button", { onclick: sus }, "Sus"));
+      çalTuşu("çıkin", a => sıraÇal(notalar([...komalar, ...komalar.slice(0, -1).reverse()]), a), "Çık ve in", { sınıf: "birincil" }),
+      çalTuşu("çık", a => sıraÇal(notalar(komalar), a), "Çık"),
+      çalTuşu("in", a => sıraÇal(notalar([...komalar].reverse()), a), "İn"));
 
     const cetvel = cetvelÇiz(komalar.map((k, i) => ({ k, ad: komaAdı(naz, k), r: i ? "" : "durak", harf: seçili.şifre[i]?.toLowerCase() })), durakK);
 

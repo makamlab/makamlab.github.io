@@ -4,6 +4,14 @@ let bağlam = null, düğüm = null, ana = null, hazır = null;
 let basılı = [];
 let zamanlayıcılar = [];
 const dinleyiciler = new Set();
+let çalan = null, sıraNo = 0;
+
+export const çalanTuş = () => çalan;
+export const tuşÇalıyor = a => çalan != null && (a === "*" || a === çalan);
+function tuşla(anahtar) {
+  çalan = anahtar;
+  document.querySelectorAll("[data-cal]").forEach(d => d.classList.toggle("çalan", tuşÇalıyor(d.dataset.cal)));
+}
 
 function yankıTepkisi(ctx) {
   const o = ctx.sampleRate, boy = Math.round(0.5 * o);
@@ -78,6 +86,8 @@ export function bırak(anahtar) {
 }
 
 export function sus() {
+  sıraNo++;
+  tuşla(null);
   zamanlayıcılar.forEach(clearTimeout);
   zamanlayıcılar = [];
   basılı = [];
@@ -87,9 +97,12 @@ export function sus() {
 
 export function çalanıDinle(f) { dinleyiciler.add(f); return () => dinleyiciler.delete(f); }
 
-export async function sıraÇal(notalar) {
+export async function sıraÇal(notalar, anahtar = null) {
   sus();
+  const no = sıraNo;
+  tuşla(anahtar);
   await sesAç();
+  if (no !== sıraNo) return;
   return new Promise(bitti => {
     let t = 0;
     for (const n of notalar) {
@@ -99,6 +112,6 @@ export async function sıraÇal(notalar) {
       zamanlayıcılar.push(setTimeout(() => { bırak("sıra"); dinleyiciler.forEach(f => f(null)); }, bit * 1000));
       t += n.süre;
     }
-    zamanlayıcılar.push(setTimeout(bitti, t * 1000 + 50));
+    zamanlayıcılar.push(setTimeout(() => { tuşla(null); bitti(); }, t * 1000 + 50));
   });
 }
